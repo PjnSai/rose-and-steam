@@ -1,7 +1,63 @@
 ---
+import Visit from '../components/Visit.astro';
+import { priceOf } from '../data/format.ts';
+import { site } from '../data/load.ts';
 import Base from '../layouts/Base.astro';
+
+const { message, steps, popularItems } = site.home;
+// The loader has checked that each of these numbers is on the menu
+const popular = popularItems.flatMap((number) =>
+  site.menu.filter((item) => item.number === number),
+);
 ---
 
-<Base>
-  <h1>Rose &amp; Steam</h1>
+<Base fullWidth>
+  <div class="banner">
+    <div class="width hero">
+      <div class="message">
+        {site.banner && <p class="announcement">{site.banner}</p>}
+        <h1>{message}</h1>
+        <a class="button" href="/contact/">
+          Visit us
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {popular.length > 0 && (
+    <section class="width part" aria-labelledby="popular">
+      <h2 id="popular">Popular items</h2>
+      <ul class="price-list">
+        {popular.map((item) => (
+          <li>
+            <span class="number">{item.number}</span>
+            <div class="details">
+              <p class="names">
+                <span class="english">{item.nameEn}</span>
+                <span class="chinese" lang="zh-Hant">
+                  {item.nameZh}
+                </span>
+              </p>
+              <span class="pack">{item.pack}</span>
+              <span class="price">{priceOf(item)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="width part" aria-labelledby="steps">
+    <h2 id="steps">How a custom cake works</h2>
+    <ol class="steps">
+      {steps.map(({ title, text }) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <Visit />
 </Base>

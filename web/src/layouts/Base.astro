@@ -7,12 +7,17 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
+  // For pages whose parts run the full width and set their own margins
+  fullWidth?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, fullWidth = false } = Astro.props;
 
 // A new page goes in one of these lists. A test fails if it is in neither.
-const mainMenu = [{ href: '/', name: 'Home' }];
+const mainMenu = [
+  { href: '/', name: 'Home' },
+  { href: '/contact/', name: 'Contact' },
+];
 const footerMenu = [
   { href: '/allergens/', name: 'Allergens' },
   { href: '/privacy/', name: 'Privacy' },
@@ -55,7 +60,7 @@ const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefi
         </nav>
       </div>
     </header>
-    <main class="width" id="main" tabindex="-1">
+    <main class={fullWidth ? 'full' : 'width'} id="main" tabindex="-1">
       <slot />
     </main>
     <footer>
