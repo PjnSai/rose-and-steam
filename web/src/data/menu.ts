@@ -1,5 +1,6 @@
 // The parts of the menu, in the order they are shown, with the leaflet's Chinese
 // headings
+import schema from '../../../shared/site.schema.json' with { type: 'json' };
 import type { Site } from './site.ts';
 
 export const menuSections = [
@@ -7,6 +8,10 @@ export const menuSections = [
   { type: 'steamed', title: 'Steamed buns', titleZh: '蒸包類' },
   { type: 'cake', title: 'Cakes', titleZh: undefined },
 ] as const;
+
+// The 14 the data may name, in the order the schema lists them
+export const allergenNames: readonly string[] =
+  schema.$defs.menuItem.properties.allergens.items.enum;
 
 type Named = Pick<Site['menu'][number], 'type' | 'nameZh' | 'variants'>;
 
