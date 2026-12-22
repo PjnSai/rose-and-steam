@@ -1,5 +1,6 @@
 ---
 import ItemRow from '../components/ItemRow.astro';
+import MenuFilters from '../components/MenuFilters.astro';
 import { site } from '../data/load.ts';
 import { menuSections } from '../data/menu.ts';
 import Base from '../layouts/Base.astro';
@@ -21,10 +22,13 @@ const sections = menuSections
     </p>
   </div>
 
+  {sections.length > 0 && <MenuFilters parts={sections} total={site.menu.length} />}
+
   {sections.map(({ type, title, titleZh, items }) => (
     <section
       class:list={['menu-part', { steamed: type === 'steamed' }]}
       aria-labelledby={type}
+      data-type={type}
     >
       <div class="width">
         <h2 id={type}>

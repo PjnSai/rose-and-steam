@@ -1,0 +1,104 @@
+---
+// Buttons that narrow the menu. They stay hidden until the script has run, so
+// without JavaScript there is the whole menu and nothing that does nothing.
+import { filterSummary } from '../data/filter.ts';
+import { allergenNames } from '../data/menu.ts';
+
+interface Props {
+  parts: { type: string; title: string }[];
+  total: number;
+}
+
+const { parts, total } = Astro.props;
+const types = [{ type: '', title: 'All' }, ...parts];
+const label = (name: string) =>
+  name.charAt(0).toUpperCase() + name.slice(1).replace('-', ' ');
+---
+
+<div class="width filters" hidden>
+  <fieldset>
+    <legend>Show</legend>
+    <div class="options">
+      {types.map(({ type, title }) => (
+        <button
+          type="button"
+          class="option"
+          data-type={type}
+          aria-pressed={type ? 'false' : 'true'}
+        >
+          {title}
+        </button>
+      ))}
+    </div>
+  </fieldset>
+  <details>
+    <summary>Leave out allergens</summary>
+    <fieldset>
+      <legend>Leave out items that contain</legend>
+      <div class="options">
+        {allergenNames.map((name) => (
+          <button type="button" class="option" data-allergen={name} aria-pressed="false">
+            {label(name)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  </details>
+  <p role="status">{filterSummary({ shown: total, total, unknown: 0 }, [])}</p>
+</div>
+
+<script>
+  import { allergensFrom, filterSummary, isShown } from '../data/filter.ts';
+
+  const filters = document.querySelector<HTMLElement>('.filters');
+  const status = filters?.querySelector('[role="status"]');
+  if (filters && status) {
+    const buttons = [...filters.querySelectorAll('button')];
+    const typeButtons = buttons.filter((button) => 'type' in button.dataset);
+    const parts = [...document.querySelectorAll<HTMLElement>('.menu-part')];
+
+    const pressed = (button: HTMLButtonElement) =>
+      button.getAttribute('aria-pressed') === 'true';
+
+    const apply = () => {
+      const type = typeButtons.find(pressed)?.dataset.type ?? '';
+      const excluded = buttons.flatMap((button) =>
+        button.dataset.allergen && pressed(button) ? [button.dataset.allergen] : [],
+      );
+      const counts = { shown: 0, total: 0, unknown: 0 };
+
+      for (const part of parts) {
+        let inPart = 0;
+        for (const row of part.querySelectorAll<HTMLElement>('.price-list > li')) {
+          const item = {
+            type: part.dataset.type ?? '',
+            allergens: allergensFrom(row.dataset.allergens),
+          };
+          row.hidden = !isShown(item, { type, excluded });
+          counts.total++;
+          if (!row.hidden) inPart++;
+          else if (!item.allergens && isShown(item, { type, excluded: [] })) {
+            counts.unknown++;
+          }
+        }
+        part.hidden = inPart === 0;
+        counts.shown += inPart;
+      }
+      status.textContent = filterSummary(counts, excluded);
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        if (typeButtons.includes(button)) {
+          for (const other of typeButtons) {
+            other.setAttribute('aria-pressed', String(other === button));
+          }
+        } else {
+          button.setAttribute('aria-pressed', String(!pressed(button)));
+        }
+        apply();
+      });
+    }
+    filters.hidden = false;
+  }
+</script>

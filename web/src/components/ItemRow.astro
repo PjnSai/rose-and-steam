@@ -17,9 +17,10 @@ interface Props {
 
 const { item, full = false } = Astro.props;
 const gone = item.stock.state === 'out' || item.stock.state === 'back';
+// For the menu's filters. Left off when not entered, which is not "none"
 ---
 
-<li>
+<li data-allergens={full ? item.allergens?.join(' ') : undefined}>
   <span class="number">{item.number}</span>
   <div class="details">
     <p class="names">

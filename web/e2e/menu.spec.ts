@@ -282,8 +282,9 @@ test('no picture, and no gap or empty box where one will go', async ({ page }) =
   const main = page.getByRole('main');
   await expect(page.locator('.price-list > li')).toHaveCount(35);
   await expect(main.locator('img, picture, figure')).toHaveCount(0);
+  // A script tag is never drawn, so it can't leave a gap
   const empty = await main
-    .locator('*:not(br)')
+    .locator('*:not(br, script)')
     .evaluateAll((all) =>
       all
         .filter((element) => !element.textContent?.trim())

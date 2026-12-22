@@ -232,20 +232,78 @@ test('the first Tab press offers a way past the menu', async ({ page }) => {
   await expect(page.getByRole('main')).toBeFocused();
 });
 
-test('every link shows where the keyboard is', async ({ page }) => {
+// The menu's filters in page order, typed out so that a missing one is noticed
+const filterControls = [
+  'All',
+  'Baked buns',
+  'Steamed buns',
+  'Cakes',
+  'Leave out allergens',
+  'Celery',
+  'Gluten',
+  'Crustaceans',
+  'Eggs',
+  'Fish',
+  'Lupin',
+  'Milk',
+  'Molluscs',
+  'Mustard',
+  'Peanuts',
+  'Sesame',
+  'Soya',
+  'Sulphites',
+  'Tree nuts',
+];
+
+test('Tab reaches every link and filter control, and each shows it has focus', async ({
+  page,
+}) => {
+  const controls = 'a[href], button, summary';
+
   for (const path of allPaths()) {
     await page.goto(path);
+    // The allergen buttons can only be tabbed to while their section is open
+    await page
+      .locator('details')
+      .evaluateAll((all) => all.forEach((section) => section.setAttribute('open', '')));
     const links = await page.getByRole('link').count();
     expect(links, path).toBeGreaterThan(0);
 
-    for (let i = 0; i < links; i++) {
+    const stops = await page.locator(controls).evaluateAll((all) =>
+      all.map((element) => ({
+        tag: element.tagName,
+        name: element.textContent?.trim(),
+      })),
+    );
+    expect(
+      stops.filter((stop) => stop.tag === 'A'),
+      path,
+    ).toHaveLength(links);
+    expect(
+      stops.filter((stop) => stop.tag !== 'A').map((stop) => stop.name),
+      path,
+    ).toEqual(path === '/menu/' ? filterControls : []);
+
+    for (const [i, stop] of stops.entries()) {
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus');
+      const what = `${path}: ${stop.name}`;
 
-      await expect(focused, path).toHaveRole('link');
-      await expect(focused, path).not.toHaveCSS('outline-style', 'none');
-      await expect(focused, path).not.toHaveCSS('outline-width', '0px');
+      // -1 is something not on the list, and any other number one out of turn
+      expect(
+        await focused.evaluate(
+          (element, list) => [...document.querySelectorAll(list)].indexOf(element),
+          controls,
+        ),
+        what,
+      ).toBe(i);
+      await expect(focused, what).not.toHaveCSS('outline-style', 'none');
+      await expect(focused, what).not.toHaveCSS('outline-width', '0px');
     }
+
+    // Nothing else after the last one
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.tagName), path).toBe('BODY');
   }
 });
 

@@ -275,6 +275,19 @@ describe('stock and allergens follow the data', () => {
     expect(restocked.menuText).toContain('Allergens: tree nuts');
   });
 
+  // The filters read this: no attribute is "not known", an empty one is "none"
+  test('each menu row tells the filters what was entered', () => {
+    const rows = restocked.menu.matchAll(
+      /<li([^>]*)>\s*<span class="number">(\w+)<\/span>/g,
+    );
+    const written = new Map(
+      [...rows].map(([, attributes = '', number]) => [number, attributes.trim()]),
+    );
+    expect(written.get('2')).toBe('');
+    expect(written.get('8')).toMatch(/^data-allergens(="")?$/);
+    expect(written.get('26')).toBe('data-allergens="tree-nuts"');
+  });
+
   test('a part of the menu with nothing in it is left out', () => {
     const heading = (name: string) => new RegExp(`<h2[^>]*>\\s*${name}`);
     expect(original.menu).toMatch(heading('Cakes'));
@@ -287,6 +300,7 @@ describe('an empty menu', () => {
   test('still builds, and says so instead of showing empty parts', () => {
     expect(empty.menuText).toContain('The menu is being updated.');
     expect(empty.menu).not.toContain('<h2');
+    expect(empty.menuText).not.toContain('Leave out allergens');
     expect(empty.homeText).not.toContain('Popular items');
   });
 });
