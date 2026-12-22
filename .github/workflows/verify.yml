@@ -1,0 +1,53 @@
+# Runs verify.ps1, the same checks as on a PC.
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      # verify.ps1 searches the whole history, so fetch all of it
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+
+      # The checksum is from the gitleaks release. Change it with the version.
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          mkdir "$RUNNER_TEMP/gitleaks"
+          cd "$RUNNER_TEMP/gitleaks"
+          file="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${file}"
+          echo "${SHA256}  ${file}" | sha256sum -c -
+          tar -xzf "$file" gitleaks
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      # A new clone has no ignore rules for private files, and verify.ps1 needs
+      # them. Windows ignores letter case in names, so match the same way here.
+      - name: Add the private-file rules
+        run: |
+          printf '%s\n' '*.md' '/notes/' >> .git/info/exclude
+          git config core.ignorecase true
+
+      - run: npm ci --prefix web
+
+      - name: Run every check
+        shell: pwsh
+        run: ./verify.ps1
