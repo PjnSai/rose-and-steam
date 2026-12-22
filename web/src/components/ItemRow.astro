@@ -1,6 +1,6 @@
 ---
-// One row of a price list. The menu shows everything; home leaves out the
-// variants and allergens.
+// One row of a price list. The menu shows everything with a small photo; home
+// leaves out the variants and allergens, and has a large photo.
 import {
   allergenText,
   pounds,
@@ -9,6 +9,7 @@ import {
   updatedLabel,
 } from '../data/format.ts';
 import type { Site } from '../data/site.ts';
+import Photo from './Photo.astro';
 
 interface Props {
   item: Site['menu'][number];
@@ -22,6 +23,7 @@ const gone = item.stock.state === 'out' || item.stock.state === 'back';
 
 <li data-allergens={full ? item.allergens?.join(' ') : undefined}>
   <span class="number">{item.number}</span>
+  {item.photo && <Photo photo={item.photo} kind={full ? 'thumb' : 'card'} />}
   <div class="details">
     <p class="names">
       <span class="english">{item.nameEn}</span>

@@ -411,12 +411,15 @@ describe('sample data', () => {
       town: 'Exampleton',
       postcode: 'ZZ1 1ZZ',
     });
-    expect(data.home.popularItems).toEqual(['2', '8', '10', '26']);
+    expect(data.home.popularItems).toEqual(['8', '10', '27', '32']);
     expect(data.closedDays.map((day: { date: string }) => day.date)).toEqual([
       '2026-12-25',
       '2026-12-26',
       '2027-01-01',
     ]);
-    expect(data.gallery).toEqual([]);
+    // One sample cake, for home's custom cakes band. The gallery page is step 10b
+    expect(data.gallery.map((design: { designNo: number }) => design.designNo)).toEqual([
+      1,
+    ]);
   });
 });

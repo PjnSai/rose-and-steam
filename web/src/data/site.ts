@@ -13,6 +13,8 @@ export type Stock = {
   updatedAt: string;
 };
 
+export type Photo = { file: string; width: number; height: number; alt: string };
+
 // Only the parts the pages read so far. The schema holds the whole shape
 export type Site = {
   contact: {
@@ -30,6 +32,7 @@ export type Site = {
     message: string;
     steps: { title: string; text: string }[];
     popularItems: string[];
+    photo: Photo | null;
   };
   menu: {
     number: string;
@@ -43,7 +46,9 @@ export type Site = {
     // null means not entered, which is never the same as none
     allergens: string[] | null;
     stock: Stock;
+    photo: Photo | null;
   }[];
+  gallery: { designNo: number; photo: Photo; description: string; tags: string[] }[];
 };
 
 export function parseSite(text: string): Site {

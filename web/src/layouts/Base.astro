@@ -3,6 +3,8 @@
 // only downloads the ones a page uses
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
+import regular from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
+import medium from '@fontsource/poppins/files/poppins-latin-500-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -33,6 +35,10 @@ const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefi
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | Rose & Steam` : 'Rose & Steam'}</title>
+    {/* Asked for early, so text doesn't re-wrap after it is first drawn */}
+    {[regular, medium].map((font) => (
+      <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    ))}
   </head>
   <body>
     <a class="skip" href="#main">

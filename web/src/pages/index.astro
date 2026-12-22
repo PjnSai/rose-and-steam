@@ -1,19 +1,28 @@
 ---
 import ItemRow from '../components/ItemRow.astro';
+import Photo from '../components/Photo.astro';
 import Visit from '../components/Visit.astro';
 import { site } from '../data/load.ts';
+import { menuSections } from '../data/menu.ts';
+import { bandPhoto, popularItems } from '../data/pictures.ts';
 import Base from '../layouts/Base.astro';
 
-const { message, steps, popularItems } = site.home;
-// The loader has checked that each of these numbers is on the menu
-const popular = popularItems.flatMap((number) =>
-  site.menu.filter((item) => item.number === number),
-);
+const { message, steps, photo } = site.home;
+const cake = bandPhoto(site);
+// Buns first, then cakes, each in the order of the popular list
+const popular = popularItems(site);
+const parts = menuSections
+  .map((section) => ({
+    ...section,
+    items: popular.filter((item) => item.type === section.type),
+  }))
+  .filter((section) => section.items.length);
 ---
 
 <Base fullWidth>
-  <div class="banner">
-    <div class="width hero">
+  <div class:list={['shop', { plain: !photo }]}>
+    {photo && <Photo photo={photo} kind="hero" first />}
+    <div class="width">
       <div class="message">
         {site.banner && <p class="announcement">{site.banner}</p>}
         <h1>{message}</h1>
@@ -24,16 +33,36 @@ const popular = popularItems.flatMap((number) =>
     </div>
   </div>
 
-  {popular.length > 0 && (
-    <section class="width part" aria-labelledby="popular">
-      <h2 id="popular">Popular items</h2>
-      <ul class="price-list">
-        {popular.map((item) => (
+  {parts.map(({ type, title, titleZh, items }) => (
+    <section class="width part popular" aria-labelledby={`popular-${type}`}>
+      <h2 id={`popular-${type}`}>
+        {title}{' '}
+        {titleZh && (
+          <span class="chinese" lang="zh-Hant">
+            {titleZh}
+          </span>
+        )}
+      </h2>
+      <ul class="price-list cards">
+        {items.map((item) => (
           <ItemRow item={item} />
         ))}
       </ul>
+      <p class="more">
+        <a href={`/menu/#${type}`}>See all {title.toLowerCase()}</a>
+      </p>
     </section>
-  )}
+  ))}
+
+  <section class="band" aria-labelledby="custom">
+    <div class="width">
+      <div class="words">
+        <h2 id="custom">Custom cakes</h2>
+        <p>Made to your design. Choose the size, flavour and decorations.</p>
+      </div>
+      {cake && <Photo photo={cake} kind="band" />}
+    </div>
+  </section>
 
   <section class="width part" aria-labelledby="steps">
     <h2 id="steps">How a custom cake works</h2>

@@ -378,3 +378,32 @@ test('the same if the script never arrives', async ({ page }) => {
   await expectWholeMenu(page);
   expect(stopped.length).toBeGreaterThan(0);
 });
+
+test('the list does not move when the filters arrive late', async ({ page }) => {
+  for (const width of [412, 1280]) {
+    await page.setViewportSize({ width, height: 823 });
+    let release = () => {};
+    const held = new Promise<void>((done) => (release = done));
+    await page.route('**/*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/menu/', { waitUntil: 'commit' });
+    const list = page.locator('.board');
+    await expect(list).toBeVisible();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every(
+        (link) => link.sheet,
+      ),
+    );
+    await page.evaluate(() => document.fonts.ready);
+    // Still waiting for their script
+    await expect(page.getByRole('button', { name: 'Cakes' })).toBeHidden();
+    const before = await list.boundingBox();
+
+    release();
+    await expect(page.getByRole('button', { name: 'Cakes' })).toBeVisible();
+    expect(await list.boundingBox(), `${width} px`).toEqual(before);
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});

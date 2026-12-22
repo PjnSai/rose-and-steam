@@ -1,9 +1,19 @@
-// The pages follow the data: PAGE-3 for shop details, then the menu, its stock
-// and its Chinese font. These are real builds, read as a visitor would.
+// The pages follow the data: PAGE-3 for shop details, then the menu, its stock,
+// its photos and its Chinese font. These are real builds, read as a visitor would.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import sharp from 'sharp';
 import subsetFont from 'subset-font';
 import { beforeAll, describe, expect, test } from 'vitest';
 
@@ -19,6 +29,9 @@ type Built = {
   contactText: string;
   menuText: string;
   font: Buffer;
+  // Every file in the build, as an address
+  files: string[];
+  bytes: (address: string) => number;
 };
 
 // What a visitor would read, with the tags taken out
@@ -30,11 +43,26 @@ const visibleText = (html: string) =>
     .replaceAll('&amp;', '&')
     .replace(/\s+/g, ' ');
 
-function build(data: unknown): Built {
+function measure(dist: string): Pick<Built, 'files' | 'bytes'> {
+  const names = readdirSync(dist, { recursive: true, encoding: 'utf8' });
+  const sizes = new Map(
+    names.map((name) => [
+      `/${name.replaceAll('\\', '/')}`,
+      statSync(join(dist, name)).size,
+    ]),
+  );
+  return { files: [...sizes.keys()], bytes: (address) => sizes.get(address) ?? NaN };
+}
+
+// "photos" may replace the stored photos with others of the same names
+function build(data: unknown, photos?: (folder: string) => void): Built {
   const folder = mkdtempSync(join(tmpdir(), 'site-'));
   try {
     const file = join(folder, 'site.json');
     writeFileSync(file, JSON.stringify(data));
+    // Photos sit beside the data file
+    cpSync(resolve(web, '../shared/photos'), join(folder, 'photos'), { recursive: true });
+    photos?.(join(folder, 'photos'));
     const env: NodeJS.ProcessEnv = { ...process.env, SITE_JSON: file };
     delete env.NODE_ENV;
     delete env.VITEST;
@@ -61,6 +89,7 @@ function build(data: unknown): Built {
       contactText: visibleText(contact),
       menuText: visibleText(menu),
       font: existsSync(font) ? readFileSync(font) : Buffer.alloc(0),
+      ...measure(join(folder, 'dist')),
     };
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -105,10 +134,12 @@ function changedData() {
   data.banner = 'Closed on 25 December.';
   data.home.message = 'Buns baked every morning.';
   data.home.popularItems = ['44', '41', '1'];
+  const another = { ...data.menu[0].photo, alt: 'Another cake' };
+  data.gallery.unshift({ designNo: 2, photo: another, description: 'A cake', tags: [] });
   return data;
 }
 
-// Other stock and allergens on the popular items, new Chinese names and no cakes
+// Other stock on the popular items, other allergens, new Chinese names and no cakes
 function restockedData() {
   const data = sample();
   data.menu = data.menu.filter((item: { type: string }) => item.type !== 'cake');
@@ -116,12 +147,13 @@ function restockedData() {
     data.menu.find((entry: { number: string }) => entry.number === number);
   const updatedAt = '2026-06-30T23:30:00Z';
   item('1').nameZh = '龍鳳包';
-  item('2').stock = { state: 'out', updatedAt };
   item('2').allergens = null;
   item('8').stock = { state: 'low', count: 1, updatedAt };
   item('8').allergens = [];
   item('10').stock = { state: 'back', backOn: '2027-01-04', updatedAt };
   item('26').allergens = ['tree-nuts'];
+  item('27').stock = { state: 'out', updatedAt };
+  item('27').photo = null;
   return data;
 }
 
@@ -175,6 +207,8 @@ beforeAll(() => {
   changed = build(changedData());
   const nothingPopular = sample();
   nothingPopular.home.popularItems = [];
+  nothingPopular.home.photo = null;
+  nothingPopular.gallery = [];
   bare = build(nothingPopular);
   restocked = build(restockedData());
   const noMenu = sample();
@@ -232,18 +266,21 @@ describe('other data on the pages', () => {
   test('popular items follow the data, with "each" and "From" prices', () => {
     // Swiss roll: the lowest of 7.00, 8.00 and 10.00. Cup cakes are priced each
     const stock = 'In stock Updated 22 Dec 2026, 9am';
+    // Buns come before cakes, whatever order the list has
     expect(changed.homeText).toContain(
-      `44 Swiss Roll 瑞士卷 Each From £7.00 ${stock} ` +
-        `41 Cup Cake 奶油紙杯蛋糕 Box of 6 £2.30 each ${stock} ` +
-        `1 Sausage Cheese Bun 芝士腸餐包 Pack of 2 £4.00 ${stock}`,
+      `Baked buns 餐包類 1 Sausage Cheese Bun 芝士腸餐包 Pack of 2 £4.00 ${stock} ` +
+        `See all baked buns Cakes ` +
+        `44 Swiss Roll 瑞士卷 Each From £7.00 ${stock} ` +
+        `41 Cup Cake 奶油紙杯蛋糕 Box of 6 £2.30 each ${stock} See all cakes`,
     );
-    expect(changed.homeText).not.toContain('Roast Pork Bun');
+    expect(changed.homeText).not.toContain('Crispy Top Bun');
+    expect(changed.homeText).not.toContain('Steamed buns 蒸包類');
   });
 
   test('with no popular items there is no empty section', () => {
-    expect(original.homeText).toContain('Popular items');
+    expect(original.homeText).toContain('See all baked buns');
     expect(bare.homeText).toContain('Opening hours');
-    expect(bare.homeText).not.toContain('Popular items');
+    expect(bare.homeText).not.toMatch(/See all|餐包類|蒸包類/);
   });
 });
 
@@ -252,14 +289,15 @@ describe('stock and allergens follow the data', () => {
 
   test("a popular item that can't be had never looks available", () => {
     expect(restocked.homeText).toContain(
-      `2 Roast Pork Bun 叉燒餐包 Pack of 2 £4.00 Sold out ${when} ` +
-        `8 Crispy Top Bun 菠蘿包 Pack of 2 £3.50 Only 1 left ${when} ` +
-        `10 Egg Tart 蛋撻 Box of 4 £5.20 Back on Monday 4 January ${when}`,
+      `8 Crispy Top Bun 菠蘿包 Pack of 2 £3.50 Only 1 left ${when} ` +
+        `10 Egg Tart 蛋撻 Box of 4 £5.20 Back on Monday 4 January ${when} ` +
+        `See all baked buns Steamed buns 蒸包類 ` +
+        `27 Steamed Chinese Sausage Bun 臘腸蒸包 Pack of 2 £3.60 Sold out ${when}`,
     );
   });
 
   test('the menu shows the same stock', () => {
-    expect(restocked.menuText).toContain(`£4.00 Sold out ${when}`);
+    expect(restocked.menuText).toContain(`£3.60 Sold out ${when}`);
     expect(restocked.menuText).toContain(`£3.50 Only 1 left ${when}`);
     expect(restocked.menuText).toContain(`£5.20 Back on Monday 4 January ${when}`);
   });
@@ -301,7 +339,8 @@ describe('an empty menu', () => {
     expect(empty.menuText).toContain('The menu is being updated.');
     expect(empty.menu).not.toContain('<h2');
     expect(empty.menuText).not.toContain('Leave out allergens');
-    expect(empty.homeText).not.toContain('Popular items');
+    expect(empty.homeText).not.toContain('See all');
+    expect(empty.menu).not.toContain('<img');
   });
 });
 
@@ -346,3 +385,146 @@ describe('the Chinese font is cut down to the characters in use', () => {
     expect(original.font.length).toBeLessThan(60_000);
   });
 });
+
+// The pictures in one part of a page, found by the part's class
+const picturesIn = (html: string, part: string) =>
+  html.match(new RegExp(`<(section|div) class="${part}[ "][\\s\\S]*?</\\1>`))?.[0] ?? '';
+const tags = (html: string) => html.match(/<img[^>]*>/g) ?? [];
+const attribute = (tag: string, name: string) =>
+  tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
+// "/photos/item-2-360w-0a1b2c3d.webp" is a copy of "item-2"
+const stored = (tag: string) =>
+  attribute(tag, 'src')?.match(/^\/photos\/(.+)-\d+w-[0-9a-f]{8}\.webp$/)?.[1];
+
+describe('photos follow the data', () => {
+  test('the custom cakes band shows the first gallery cake', () => {
+    const alt = (built: Built) =>
+      tags(picturesIn(built.home, 'band')).map((tag) => attribute(tag, 'alt'));
+
+    expect(alt(original)).toEqual([sample().gallery[0].photo.alt]);
+    expect(alt(changed)).toEqual(['Another cake']);
+  });
+
+  test('with no gallery cakes the band has no picture', () => {
+    expect(picturesIn(bare.home, 'band')).toContain('Custom cakes');
+    expect(picturesIn(bare.home, 'band')).not.toContain('<img');
+  });
+
+  test('with no home photo the message is still there, with no picture', () => {
+    expect(picturesIn(original.home, 'shop')).toContain('<img');
+    expect(bare.home).toContain('class="shop plain"');
+    expect(bare.homeText).toContain('Cakes, baked buns and steamed buns.');
+    expect(tags(bare.home)).toEqual([]);
+  });
+
+  test('the menu top follows the popular items that have a photo', () => {
+    const strip = (built: Built) =>
+      tags(picturesIn(built.menu, 'width strip')).map(stored);
+
+    expect(strip(original)).toEqual(['item-8', 'item-10', 'item-27']);
+    // Item 27 has none here, so the fourth popular item moves up
+    expect(strip(restocked)).toEqual(['item-8', 'item-10', 'item-32']);
+    expect(strip(changed)).toEqual(['item-44', 'item-41', 'item-1']);
+    expect(bare.menu).not.toContain('class="width strip"');
+  });
+
+  test('an item with no photo gets no picture on either page', () => {
+    for (const html of [restocked.home, restocked.menu]) {
+      expect(tags(html).map(stored)).not.toContain('item-27');
+      expect(tags(html).map(stored)).toContain('item-8');
+    }
+  });
+
+  test('every picture asked for is in the build, and no stored file is', () => {
+    const asked = [original.home, original.menu]
+      .flatMap(tags)
+      .flatMap((tag) => [
+        attribute(tag, 'src') ?? '',
+        ...(attribute(tag, 'srcset') ?? '').split(', ').map((each) => each.split(' ')[0]),
+      ]);
+    expect(asked.length).toBeGreaterThan(40);
+    for (const address of asked) expect(original.files).toContain(address);
+
+    const pictures = original.files.filter((name) => /\.(jpe?g|png|webp)$/.test(name));
+    for (const name of pictures) {
+      expect(name).toMatch(/^\/photos\/[a-z0-9-]+-\d+w-[0-9a-f]{8}\.webp$/);
+    }
+  });
+
+  test('each picture says its size and what it shows', () => {
+    for (const tag of [original.home, original.menu].flatMap(tags)) {
+      for (const name of ['width', 'height', 'alt', 'sizes', 'srcset']) {
+        expect(attribute(tag, name), `${name} on ${tag}`).toBeTruthy();
+      }
+    }
+  });
+
+  test('only pictures on the first screen load at once', () => {
+    const [hero, ...rest] = tags(original.home);
+    expect(attribute(hero ?? '', 'fetchpriority')).toBe('high');
+    expect(attribute(hero ?? '', 'loading')).toBeUndefined();
+    // Four popular items and the cake
+    expect(rest).toHaveLength(5);
+    for (const tag of rest) expect(attribute(tag, 'loading')).toBe('lazy');
+
+    const menu = tags(original.menu);
+    expect(menu).toHaveLength(3 + 35);
+    expect(menu.map((tag) => attribute(tag, 'loading'))).toEqual([
+      ...Array(3).fill(undefined),
+      ...Array(35).fill('lazy'),
+    ]);
+  });
+});
+
+// Busy pictures just under the stored photo limit, which compress badly
+async function heavy(width: number, height: number): Promise<Buffer> {
+  const noise = await sharp({
+    create: {
+      width,
+      height,
+      channels: 3,
+      // Painted over by the noise, but the types ask for it
+      background: '#888',
+      noise: { type: 'gaussian', mean: 140, sigma: 60 },
+    },
+  })
+    .blur(1.1)
+    .png()
+    .toBuffer();
+  for (let quality = 90; ; quality -= 3) {
+    const bytes = await sharp(noise).webp({ quality }).toBuffer();
+    if (bytes.length <= 400_000) return bytes;
+  }
+}
+
+// The copy a 375 px phone with three dots to a pixel takes, going by "sizes"
+function chosen(tag: string): string {
+  const slot = attribute(tag, 'sizes')?.split(', ').at(-1) ?? '';
+  const needed = 3 * (slot.endsWith('vw') ? 3.75 * parseFloat(slot) : parseFloat(slot));
+  const copies = (attribute(tag, 'srcset') ?? '')
+    .split(', ')
+    .map((each) => each.split(' '))
+    .map(([address = '', width = '']) => ({ address, width: parseInt(width) }));
+  return (copies.find((copy) => copy.width >= needed) ?? copies.at(-1))?.address ?? '';
+}
+
+// PERF-7 at its hardest: every popular item the data allows, and every photo as
+// heavy as one may be. The browser test sees only the light sample drawings
+test('a phone gets under 1 MB of pictures, even at the heaviest', async () => {
+  const data = sample();
+  data.home.popularItems = ['2', '8', '10', '26', '1', '20', '38', '41'];
+  const wide = await heavy(1600, 900);
+  const other = await heavy(1200, 900);
+  const built = build(data, (folder) => {
+    for (const name of readdirSync(folder)) {
+      writeFileSync(join(folder, name), name === 'home-buns.webp' ? wide : other);
+    }
+  });
+
+  for (const html of [built.home, built.menu]) {
+    const asked = new Set(tags(html).map(chosen));
+    const total = [...asked].reduce((sum, address) => sum + built.bytes(address), 0);
+    expect(total).toBeGreaterThan(300_000);
+    expect(total).toBeLessThanOrEqual(1_000_000);
+  }
+}, 120_000);

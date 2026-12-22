@@ -15,18 +15,21 @@ async function box(page: Page, selector: string) {
 
 const main = (page: Page) => page.getByRole('main');
 
-test('the home banner holds the message and a way to the menu', async ({ page }) => {
+test('home opens with a photo across the page, and a way to the menu', async ({
+  page,
+}) => {
   await page.setViewportSize(desktop);
   await page.goto('/');
 
-  const banner = page.locator('.banner');
-  await expect(banner).toHaveCSS('background-color', blue);
-  expect((await box(page, '.banner')).width).toBeGreaterThanOrEqual(1260);
-  await expect(banner.getByRole('heading', { level: 1 })).toHaveText(
+  await expect(page.locator('.shop img')).toBeVisible();
+  expect((await box(page, '.shop img')).width).toBeGreaterThanOrEqual(1260);
+
+  const panel = page.locator('.shop .message');
+  await expect(panel).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(panel.getByRole('heading', { level: 1 })).toHaveText(
     'Cakes, baked buns and steamed buns.',
   );
-
-  const button = banner.getByRole('link', { name: 'See the menu' });
+  const button = panel.getByRole('link', { name: 'See the menu' });
   await expect(button).toHaveCSS('background-color', 'rgb(0, 0, 0)');
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(button).toHaveCSS('border-radius', '0px');
@@ -35,69 +38,150 @@ test('the home banner holds the message and a way to the menu', async ({ page })
   await expect(page).toHaveURL('/menu/');
 });
 
-// No picture yet (step 10). One is put in here to see where it would go
-for (const [name, size] of Object.entries({ desktop, phone })) {
-  test(`the home banner has room for a photo on a ${name}`, async ({ page }) => {
+test('the message panel is over the lower edge of the photo, or below it on a phone', async ({
+  page,
+}) => {
+  for (const size of [desktop, phone]) {
     await page.setViewportSize(size);
     await page.goto('/');
+    const photo = await box(page, '.shop img');
+    const panel = await box(page, '.shop .message');
+    const edge = photo.y + photo.height;
 
-    if (name === 'desktop') {
-      const message = await box(page, '.banner .message');
-      expect(message.x + message.width).toBeLessThanOrEqual(size.width * 0.55);
-    }
-    await page.locator('.banner .hero').evaluate((hero) => {
-      const photo = document.createElement('img');
-      photo.id = 'stand-in';
-      photo.alt = 'A cake';
-      photo.width = 800;
-      photo.height = 600;
-      hero.append(photo);
-    });
-    const message = await box(page, '.banner .message');
-    const photo = await box(page, '#stand-in');
-
-    if (name === 'desktop') {
-      expect(photo.x).toBeGreaterThanOrEqual(message.x + message.width);
-      expect(photo.y).toBeLessThan(message.y + message.height);
+    if (size === desktop) {
+      expect(panel.y).toBeLessThan(edge - 40);
+      expect(panel.y).toBeGreaterThan(photo.y);
+      expect(panel.y + panel.height).toBeGreaterThan(edge);
+      // A panel over the photo, not a band across it
+      expect(panel.width).toBeLessThan(size.width * 0.6);
+      // Room between the words and the edge of the panel, and the words still
+      // line up with the headings further down
+      const words = await box(page, '.shop h1');
+      expect(words.x - panel.x).toBeGreaterThanOrEqual(16);
+      expect(words.x).toBeCloseTo((await box(page, '.popular h2 >> nth=0')).x, 0);
     } else {
-      expect(photo.y).toBeGreaterThanOrEqual(message.y + message.height);
+      expect(panel.y).toBeGreaterThanOrEqual(edge);
     }
-    expect(photo.x + photo.width).toBeLessThanOrEqual(size.width);
-  });
-}
+    expect(panel.x + panel.width).toBeLessThanOrEqual(size.width);
+  }
+});
 
 // Copied by hand from the leaflet notes
 const popular: [string, string, string, string, string][] = [
-  ['2', 'Roast Pork Bun', '叉燒餐包', 'Pack of 2', '£4.00'],
   ['8', 'Crispy Top Bun', '菠蘿包', 'Pack of 2', '£3.50'],
   ['10', 'Egg Tart', '蛋撻', 'Box of 4', '£5.20'],
-  ['26', 'Steamed Roast Pork Bun', '叉燒蒸包', 'Pack of 4', '£5.00'],
+  ['27', 'Steamed Chinese Sausage Bun', '臘腸蒸包', 'Pack of 2', '£3.60'],
+  ['32', 'Steamed Glutinous Rice Roll', '糯米卷', 'Pack of 4', '£5.00'],
 ];
 
-test('home lists the popular items as a numbered price list', async ({ page }) => {
+// The sample's popular items are two baked and two steamed
+const parts = [
+  {
+    name: 'Baked buns 餐包類',
+    link: 'See all baked buns',
+    to: '/menu/#baked',
+    at: [0, 1],
+  },
+  {
+    name: 'Steamed buns 蒸包類',
+    link: 'See all steamed buns',
+    to: '/menu/#steamed',
+    at: [2, 3],
+  },
+];
+const part = (page: Page, name: string) =>
+  page.getByRole('region', { name, exact: true });
+
+test('home shows the popular buns under their headings, with large photos', async ({
+  page,
+}) => {
+  await page.setViewportSize(desktop);
   await page.goto('/');
 
-  const section = page.getByRole('region', { name: 'Popular items' });
-  const rows = section.getByRole('listitem');
-  await expect(rows).toHaveCount(popular.length);
-  for (const [i, parts] of popular.entries()) {
-    const row = rows.nth(i);
-    for (const part of parts) await expect(row).toContainText(part);
-    const [number, , chinese] = parts;
-    for (const small of [number, chinese]) {
-      await expect(row.getByText(small, { exact: true })).toHaveCSS('color', pink);
+  for (const { name, at } of parts) {
+    const rows = part(page, name).getByRole('listitem');
+    await expect(rows).toHaveCount(at.length);
+    for (const [i, which] of at.entries()) {
+      const row = rows.nth(i);
+      const facts = popular[which];
+      if (!facts) throw new Error('no such popular item');
+      for (const fact of facts) await expect(row).toContainText(fact);
+      const [number, , chinese] = facts;
+      for (const small of [number, chinese]) {
+        await expect(row.getByText(small, { exact: true })).toHaveCSS('color', pink);
+      }
+      await expect(row.getByText(chinese)).toHaveAttribute('lang', 'zh-Hant');
+
+      // The photo is large, and above the words
+      const photo = await row.locator('img').boundingBox();
+      const words = await row.locator('.names').boundingBox();
+      if (!photo || !words) throw new Error('part of a card is missing');
+      expect(photo.width).toBeGreaterThanOrEqual(300);
+      expect(words.y).toBeGreaterThanOrEqual(photo.y + photo.height);
     }
-    await expect(row.getByText(chinese)).toHaveAttribute('lang', 'zh-Hant');
   }
   // Pink is for white only
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(section).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(part(page, parts[0]?.name ?? '')).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
+});
+
+test('popular items are two across on a wide screen, and stack on a phone', async ({
+  page,
+}) => {
+  for (const size of [desktop, phone]) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const { name } of parts) {
+      const list = await part(page, name).locator('.cards').boundingBox();
+      const cards = part(page, name).locator('.cards > li');
+      await expect(cards).toHaveCount(2);
+      const first = await cards.first().boundingBox();
+      const second = await cards.last().boundingBox();
+      if (!list || !first || !second) throw new Error('part of a row is missing');
+
+      const label = `${name}, ${size.width} px`;
+      const end = list.x + list.width;
+      expect(first.x, label).toBeCloseTo(list.x, 0);
+      expect(second.x + second.width, label).toBeCloseTo(end, 0);
+      if (size === desktop) {
+        expect(second.y, label).toBeCloseTo(first.y, 0);
+        expect(second.width, label).toBeCloseTo(first.width, 0);
+        // Side by side with only a thin gap between
+        const gap = second.x - (first.x + first.width);
+        expect(gap, label).toBeGreaterThan(0);
+        expect(gap, label).toBeLessThanOrEqual(24);
+      } else {
+        expect(second.x, label).toBeCloseTo(first.x, 0);
+        expect(first.width, label).toBeCloseTo(list.width, 0);
+        expect(second.y, label).toBeGreaterThanOrEqual(first.y + first.height);
+      }
+    }
+  }
+});
+
+test('each part of the popular items links to the rest of it on the menu', async ({
+  page,
+}) => {
+  for (const { name, link, to } of parts) {
+    await page.goto('/');
+    const rest = part(page, name).getByRole('link', { name: link });
+    expect((await rest.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await rest.click();
+
+    await expect(page).toHaveURL(to);
+    await expect(page.getByRole('heading', { level: 2, name })).toBeInViewport();
+  }
 });
 
 test('popular items show their stock, and when it was updated', async ({ page }) => {
   await page.goto('/');
 
-  const rows = page.getByRole('region', { name: 'Popular items' }).getByRole('listitem');
+  const rows = page.locator('.cards > li');
   await expect(rows).toHaveCount(popular.length);
   for (const row of await rows.all()) {
     // All four are in stock in the sample data
@@ -111,9 +195,9 @@ test('each price ends its row, on the same line as the rest', async ({ page }) =
   for (const size of [desktop, phone]) {
     await page.setViewportSize(size);
     await page.goto('/');
-    const rows = page
-      .getByRole('region', { name: 'Popular items' })
-      .getByRole('listitem');
+    // The headline can re-wrap as the font arrives, which moves every row
+    await page.evaluate(() => document.fonts.ready);
+    const rows = page.locator('.cards > li');
 
     for (const [i, [, , , pack, price]] of popular.entries()) {
       const row = await rows.nth(i).boundingBox();
@@ -129,7 +213,43 @@ test('each price ends its row, on the same line as the rest', async ({ page }) =
   }
 });
 
-test('home shows the three steps in order, then hours and where to go', async ({
+test('the custom cakes band has one large photo beside its words', async ({ page }) => {
+  for (const size of [desktop, phone]) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+
+    await expect(page.locator('.band')).toHaveCSS('background-color', blue);
+    expect((await box(page, '.band')).width).toBeGreaterThanOrEqual(size.width - 20);
+    await expect(page.locator('.band img')).toHaveCount(1);
+    const words = await box(page, '.band .words');
+    const photo = await box(page, '.band img');
+    if (size === desktop) {
+      expect(photo.width).toBeGreaterThanOrEqual(400);
+      expect(photo.x).toBeGreaterThanOrEqual(words.x + words.width);
+    } else {
+      expect(photo.width).toBeGreaterThanOrEqual(size.width - 60);
+      expect(photo.y).toBeGreaterThanOrEqual(words.y + words.height);
+    }
+  }
+});
+
+// With no gallery cakes there is no picture at all (tests/pages-data.test.ts).
+// Taking it out here shows that no room is kept for it
+test('without its photo the band leaves no gap', async ({ page }) => {
+  for (const size of [desktop, phone]) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await page.locator('.band img').evaluate((photo) => photo.remove());
+
+    const band = await box(page, '.band');
+    const words = await box(page, '.band .words');
+    const above = words.y - band.y;
+    const below = band.y + band.height - (words.y + words.height);
+    expect(Math.abs(above - below)).toBeLessThan(1);
+  }
+});
+
+test('home shows buns, then custom cakes and how one works, then the shop', async ({
   page,
 }) => {
   await page.goto('/');
@@ -141,11 +261,15 @@ test('home shows the three steps in order, then hours and where to go', async ({
     'We reply',
   ]);
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    'Popular items',
+    'Baked buns 餐包類',
+    'Steamed buns 蒸包類',
+    'Custom cakes',
     'How a custom cake works',
     'Visit us',
     'Opening hours',
   ]);
+  // Straight after the band, with nothing between
+  await expect(page.locator('.band + section h2')).toHaveText('How a custom cake works');
 });
 
 test('the contact page has everything but the form', async ({ page }) => {
@@ -207,20 +331,24 @@ test('no page links to a page that is not built', async ({ page, request }) => {
   }
 });
 
-test('nothing stands empty where a picture will go', async ({ page }) => {
+test('nothing on home or contact stands empty', async ({ page }) => {
   await page.setViewportSize(desktop);
   for (const path of ['/', '/contact/']) {
     await page.goto(path);
 
-    await expect(main(page).locator('img, picture, figure'), path).toHaveCount(0);
+    // Contact has no pictures
+    if (path === '/contact/') {
+      await expect(main(page).locator('img, picture, figure'), path).toHaveCount(0);
+    }
     const empty = await main(page)
-      .locator('*:not(br)')
+      .locator('*:not(br, img)')
       .evaluateAll((all) =>
         all
           .filter((element) => !element.textContent?.trim())
           .map((element) => element.outerHTML.slice(0, 80)),
       );
     expect(empty, path).toEqual([]);
+    // The gallery page is step 10b
     await expect(page.getByText(/gallery/i), path).toHaveCount(0);
   }
 });

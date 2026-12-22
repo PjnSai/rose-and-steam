@@ -275,30 +275,152 @@ test('what can not be had is boxed, so colour is not the only sign', async ({ pa
   }
 });
 
-test('no picture, and no gap or empty box where one will go', async ({ page }) => {
+test('each row has a small photo, and nothing stands empty', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/menu/');
 
-  const main = page.getByRole('main');
   await expect(page.locator('.price-list > li')).toHaveCount(35);
-  await expect(main.locator('img, picture, figure')).toHaveCount(0);
-  // A script tag is never drawn, so it can't leave a gap
-  const empty = await main
-    .locator('*:not(br, script)')
+  await expect(page.locator('.price-list > li > img')).toHaveCount(35);
+  // A script tag is never drawn, so it can't leave a gap. A box of pictures
+  // isn't empty
+  const empty = await page
+    .getByRole('main')
+    .locator('*:not(br, script, img)')
     .evaluateAll((all) =>
       all
-        .filter((element) => !element.textContent?.trim())
+        .filter(
+          (element) => !element.textContent?.trim() && !element.querySelector('img'),
+        )
         .map((element) => element.outerHTML.slice(0, 80)),
     );
   expect(empty).toEqual([]);
 
-  // The names follow straight on from the number column
+  // Number, photo, names, each following straight on
   for (const item of await page.locator('.price-list > li').all()) {
+    const number = await item.locator('.number').boundingBox();
+    const photo = await item.locator('img').boundingBox();
+    const names = await item.locator('.names').boundingBox();
+    if (!number || !photo || !names) throw new Error('part of a row is missing');
+    expect(photo.width).toBeLessThanOrEqual(80);
+    expect(photo.width).toBeGreaterThanOrEqual(56);
+    expect(photo.x - (number.x + number.width)).toBeLessThanOrEqual(17);
+    expect(names.x - (photo.x + photo.width)).toBeLessThanOrEqual(17);
+  }
+});
+
+// Real rows with no photo are built in tests/pages-data.test.ts
+test('a row without a photo leaves no room for one', async ({ page }) => {
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/menu/');
+    const item = row(page, '1');
+    await item.locator('img').evaluate((photo) => photo.remove());
+
     const number = await item.locator('.number').boundingBox();
     const names = await item.locator('.names').boundingBox();
     if (!number || !names) throw new Error('part of a row is missing');
-    expect(names.x - (number.x + number.width)).toBeLessThanOrEqual(17);
+    expect(names.x - (number.x + number.width), `${width} px`).toBeLessThanOrEqual(17);
   }
+});
+
+const boxes = async (of: Locator) =>
+  Promise.all(
+    (await of.all()).map(async (each) => {
+      const found = await each.boundingBox();
+      if (!found) throw new Error('something is not shown');
+      return found;
+    }),
+  );
+
+test('three photos run across the top, above the list', async ({ page }) => {
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/menu/');
+
+    const photos = page.locator('.strip img');
+    await expect(photos).toHaveCount(3);
+    const [first, second, third] = await boxes(photos);
+    const list = await page.locator('.board').boundingBox();
+    if (!first || !second || !third || !list) throw new Error('something is missing');
+
+    expect(new Set([first.y, second.y, third.y]).size, `${width} px`).toBe(1);
+    expect(second.x).toBeGreaterThan(first.x + first.width);
+    expect(third.x).toBeGreaterThan(second.x + second.width);
+    expect(first.y + first.height).toBeLessThan(list.y);
+  }
+});
+
+// Fewer than three happens when fewer popular items have a photo
+test('with fewer photos at the top, they fill the row', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/menu/');
+
+  const photos = page.locator('.strip img');
+  const [first, , third] = await boxes(photos);
+  if (!first || !third) throw new Error('a photo is missing');
+  const across = third.x + third.width - first.x;
+
+  for (const left of [2, 1]) {
+    await photos.last().evaluate((photo) => photo.remove());
+    const now = await boxes(photos);
+    expect(now).toHaveLength(left);
+    const end = now.at(-1);
+    if (!end || !now[0]) throw new Error('a photo is missing');
+    expect(end.x + end.width - now[0].x, `${left} left`).toBeCloseTo(across, 0);
+  }
+});
+
+test('baked and steamed sit side by side when there is room', async ({ page }) => {
+  const at = async (name: string) => {
+    const found = await page.getByRole('region', { name, exact: true }).boundingBox();
+    if (!found) throw new Error(`${name} is not shown`);
+    return found;
+  };
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/menu/');
+  let baked = await at('Baked buns 餐包類');
+  let steamed = await at('Steamed buns 蒸包類');
+  let cake = await at('Cakes');
+  expect(steamed.y).toBeLessThan(baked.y + 100);
+  expect(steamed.x).toBeGreaterThanOrEqual(baked.x + baked.width);
+  // Cakes go under the steamed buns, which are the shorter list
+  expect(cake.x).toBeGreaterThanOrEqual(baked.x + baked.width);
+  expect(cake.y).toBeGreaterThanOrEqual(steamed.y + steamed.height);
+
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/menu/');
+  baked = await at('Baked buns 餐包類');
+  steamed = await at('Steamed buns 蒸包類');
+  cake = await at('Cakes');
+  expect(steamed.y).toBeGreaterThanOrEqual(baked.y + baked.height);
+  expect(cake.y).toBeGreaterThanOrEqual(steamed.y + steamed.height);
+});
+
+test('a filter leaves no empty column', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/menu/');
+
+  for (const [button, name] of [
+    ['Baked buns', 'Baked buns 餐包類'],
+    ['Steamed buns', 'Steamed buns 蒸包類'],
+    ['Cakes', 'Cakes'],
+  ] as const) {
+    await page.getByRole('button', { name: button, exact: true }).click();
+    const shown = await page.getByRole('region', { name, exact: true }).boundingBox();
+    expect(shown?.width, button).toBeGreaterThanOrEqual(1050);
+  }
+});
+
+test('the menu asks visitors to check about allergies, with a link to contact', async ({
+  page,
+}) => {
+  await page.goto('/menu/');
+
+  const main = page.getByRole('main');
+  await expect(main).toContainText('If you have an allergy, ask us before you order');
+  await main.getByRole('link', { name: 'ask us before you order' }).click();
+  await expect(page).toHaveURL('/contact/');
 });
 
 // Which fonts the browser really drew each piece of Chinese with
