@@ -1,8 +1,16 @@
-// How times and money are written, and the loader the pages read the data through
+// How times, money, stock and allergens are written, and the loader the pages
+// read the data through
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { clock, pounds, priceOf } from '../src/data/format.ts';
+import {
+  allergenText,
+  clock,
+  pounds,
+  priceOf,
+  stockLabel,
+  updatedLabel,
+} from '../src/data/format.ts';
 import { parseSite } from '../src/data/site.ts';
 
 describe('times', () => {
@@ -46,6 +54,44 @@ describe('money', () => {
     ],
   ] as const)('%s', (_name, item, written) => {
     expect(priceOf(item)).toBe(written);
+  });
+});
+
+describe('stock', () => {
+  // 28 December 2026 is a Monday and 28 March 2027 a Sunday
+  test.each([
+    [{ state: 'in' }, 'In stock'],
+    [{ state: 'low', count: 3 }, 'Only 3 left'],
+    [{ state: 'low', count: 1 }, 'Only 1 left'],
+    [{ state: 'out' }, 'Sold out'],
+    [{ state: 'back', backOn: '2026-12-28' }, 'Back on Monday 28 December'],
+    [{ state: 'back', backOn: '2027-03-28' }, 'Back on Sunday 28 March'],
+  ] as const)('%o is written "%s"', (stock, written) => {
+    expect(stockLabel(stock)).toBe(written);
+  });
+
+  // UK clocks go forward at 01:00 UTC on 29 March 2026 and back on 25 October
+  test.each([
+    ['2026-12-22T09:00:00Z', '22 Dec 2026, 9am'],
+    ['2026-03-29T00:59:00Z', '29 Mar 2026, 12:59am'],
+    ['2026-03-29T01:00:00Z', '29 Mar 2026, 2am'],
+    ['2026-10-25T00:30:00Z', '25 Oct 2026, 1:30am'],
+    ['2026-10-25T01:30:00Z', '25 Oct 2026, 1:30am'],
+    ['2026-06-30T23:30:00Z', '1 Jul 2026, 12:30am'],
+    ['2026-09-01T12:05:59.999Z', '1 Sep 2026, 1:05pm'],
+    ['2026-12-31T23:59:00-05:00', '1 Jan 2027, 4:59am'],
+  ])('%s was updated at %s in the UK', (time, written) => {
+    expect(updatedLabel(time)).toBe(written);
+  });
+});
+
+describe('allergens', () => {
+  test.each([
+    ['not entered', null, 'not known'],
+    ['entered as none', [], 'none of the 14'],
+    ['a list', ['gluten', 'eggs', 'tree-nuts'], 'gluten, eggs, tree nuts'],
+  ] as const)('%s', (_name, allergens, written) => {
+    expect(allergenText(allergens)).toBe(written);
   });
 });
 

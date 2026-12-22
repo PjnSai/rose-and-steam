@@ -4,6 +4,15 @@ import { findProblems } from './validate.ts';
 
 type Times = { opens: string; closes: string } | null;
 
+export type Stock = {
+  state: 'in' | 'low' | 'out' | 'back';
+  // Only when low
+  count?: number;
+  // Only when back
+  backOn?: string;
+  updatedAt: string;
+};
+
 // Only the parts the pages read so far. The schema holds the whole shape
 export type Site = {
   contact: {
@@ -24,12 +33,16 @@ export type Site = {
   };
   menu: {
     number: string;
+    type: 'baked' | 'steamed' | 'cake';
     nameEn: string;
     nameZh: string;
     pack: string;
     pricePer: 'item' | 'pack';
     pricePence?: number;
-    variants?: { pricePence: number }[];
+    variants?: { nameEn: string; nameZh: string; pricePence: number }[];
+    // null means not entered, which is never the same as none
+    allergens: string[] | null;
+    stock: Stock;
   }[];
 };
 

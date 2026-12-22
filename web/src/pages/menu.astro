@@ -1,0 +1,48 @@
+---
+import ItemRow from '../components/ItemRow.astro';
+import { site } from '../data/load.ts';
+import { menuSections } from '../data/menu.ts';
+import Base from '../layouts/Base.astro';
+
+const sections = menuSections
+  .map((section) => ({
+    ...section,
+    items: site.menu.filter((item) => item.type === section.type),
+  }))
+  .filter((section) => section.items.length);
+---
+
+<Base title="Menu" fullWidth>
+  <div class="width menu-top">
+    <h1>Menu</h1>
+    <p>
+      Allergens shown here are examples made up for the demo.{' '}
+      <a href="/allergens/">About allergens</a>
+    </p>
+  </div>
+
+  {sections.map(({ type, title, titleZh, items }) => (
+    <section
+      class:list={['menu-part', { steamed: type === 'steamed' }]}
+      aria-labelledby={type}
+    >
+      <div class="width">
+        <h2 id={type}>
+          {title}{' '}
+          {titleZh && (
+            <span class="chinese" lang="zh-Hant">
+              {titleZh}
+            </span>
+          )}
+        </h2>
+        <ul class="price-list">
+          {items.map((item) => (
+            <ItemRow item={item} full />
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  {sections.length === 0 && <p class="width">The menu is being updated.</p>}
+</Base>

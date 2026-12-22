@@ -1,6 +1,6 @@
 ---
+import ItemRow from '../components/ItemRow.astro';
 import Visit from '../components/Visit.astro';
-import { priceOf } from '../data/format.ts';
 import { site } from '../data/load.ts';
 import Base from '../layouts/Base.astro';
 
@@ -17,8 +17,8 @@ const popular = popularItems.flatMap((number) =>
       <div class="message">
         {site.banner && <p class="announcement">{site.banner}</p>}
         <h1>{message}</h1>
-        <a class="button" href="/contact/">
-          Visit us
+        <a class="button" href="/menu/">
+          See the menu
         </a>
       </div>
     </div>
@@ -29,19 +29,7 @@ const popular = popularItems.flatMap((number) =>
       <h2 id="popular">Popular items</h2>
       <ul class="price-list">
         {popular.map((item) => (
-          <li>
-            <span class="number">{item.number}</span>
-            <div class="details">
-              <p class="names">
-                <span class="english">{item.nameEn}</span>
-                <span class="chinese" lang="zh-Hant">
-                  {item.nameZh}
-                </span>
-              </p>
-              <span class="pack">{item.pack}</span>
-              <span class="price">{priceOf(item)}</span>
-            </div>
-          </li>
+          <ItemRow item={item} />
         ))}
       </ul>
     </section>

@@ -4,8 +4,23 @@
   --ink: #111;
   --black: #000;
   --pink: #d6006c;
+  --deep-pink: #a80054;
   --steam-blue: #e3f2f9;
   --line: #ddd;
+  /* Numbers, Chinese names and stock. Pink is for white only */
+  --accent: var(--pink);
+}
+
+/* Holds only the characters in use, and is made at each build by
+   src/pages/fonts/chinese.woff2.ts */
+@font-face {
+  font-family: 'LXGW WenKai TC';
+  font-display: swap;
+  src: url('/fonts/chinese.woff2') format('woff2');
+}
+
+:lang(zh-Hant) {
+  font-family: 'LXGW WenKai TC', sans-serif;
 }
 
 /* Pages fade softly, except for anyone who has asked for less movement */
@@ -215,7 +230,7 @@ nav a[aria-current='page'] {
   text-decoration: none;
 }
 
-/* A section of home or contact */
+/* A section of home, contact or the menu */
 .part {
   padding-top: 3rem;
 }
@@ -242,7 +257,7 @@ nav a[aria-current='page'] {
 
 .number {
   flex: 0 0 min(2.5rem, 18%);
-  color: var(--pink);
+  color: var(--accent);
   font-weight: 500;
 }
 
@@ -273,7 +288,7 @@ nav a[aria-current='page'] {
 }
 
 .chinese {
-  color: var(--pink);
+  color: var(--accent);
   font-size: 1.125rem;
 }
 
@@ -286,6 +301,92 @@ nav a[aria-current='page'] {
   text-align: right;
   font-weight: 500;
   font-size: 1.125rem;
+}
+
+.stock {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.stock span {
+  display: block;
+}
+
+.stock .state {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Sold out or not back yet: boxed, so colour isn't the only sign */
+.stock .gone {
+  padding-inline: 0.5rem;
+  border: 1px solid;
+}
+
+.updated {
+  font-size: 0.875rem;
+}
+
+.variants,
+.allergens {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0.25rem 0 0;
+}
+
+.variants {
+  padding: 0;
+  list-style: none;
+}
+
+.price-list .variants li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.variant-price {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+.menu-top {
+  padding-top: 2rem;
+}
+
+.menu-top h1 {
+  margin: 0;
+  font-size: 2.25rem;
+}
+
+.menu-part {
+  padding-block: 2.5rem 0;
+}
+
+.steamed {
+  --accent: var(--deep-pink);
+  margin-top: 2.5rem;
+  padding-bottom: 2.5rem;
+  background: var(--steam-blue);
+}
+
+.menu-part h2 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+.menu-part h2 .chinese {
+  margin-left: 0.25rem;
+}
+
+/* The number stays level with the name when a row is tall */
+.menu-part .price-list > li {
+  align-items: flex-start;
 }
 
 /* The number stays in view beside each step */
@@ -398,11 +499,37 @@ address {
   }
 
   .pack {
-    flex: 0 1 10rem;
+    flex: 0 1 7rem;
   }
 
+  .stock {
+    flex: 0 1 12rem;
+  }
+
+  /* Price ends the row, after the stock that follows it in the page */
   .price {
+    order: 1;
     min-width: min(7rem, 100%);
     margin-left: 0;
+  }
+
+  .variants,
+  .allergens {
+    order: 2;
+  }
+
+  .menu-top h1 {
+    font-size: 4rem;
+  }
+
+  .menu-part h2 {
+    font-size: 2.5rem;
+  }
+}
+
+/* Room for "Back on Wednesday 30 September" on one line */
+@media (min-width: 1100px) {
+  .stock {
+    flex-basis: 20rem;
   }
 }

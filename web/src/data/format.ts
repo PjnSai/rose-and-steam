@@ -1,4 +1,5 @@
-// How times and money are written on the site
+// How times, money, stock and allergens are written on the site
+import type { Stock } from './site.ts';
 
 /** "09:30" is written 9:30am */
 export function clock(time: string): string {
@@ -24,4 +25,68 @@ export function priceOf({ pack, pricePer, pricePence, variants }: Priced): strin
     ? `From ${pounds(Math.min(...variants.map((variant) => variant.pricePence)))}`
     : pounds(pricePence as number);
   return pricePer === 'item' && pack !== 'Each' ? `${price} each` : price;
+}
+
+const weekdays = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+const months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** A date with no time, read as UTC so that no time zone can move it a day */
+function day(date: string): string {
+  const at = new Date(`${date}T00:00:00Z`);
+  return `${weekdays[at.getUTCDay()]} ${at.getUTCDate()} ${months[at.getUTCMonth()]}`;
+}
+
+export function stockLabel({ state, count, backOn }: Omit<Stock, 'updatedAt'>): string {
+  if (state === 'low') return `Only ${count} left`;
+  if (state === 'out') return 'Sold out';
+  // The schema makes sure a date comes with "back"
+  if (state === 'back') return `Back on ${day(backOn as string)}`;
+  return 'In stock';
+}
+
+const inLondon = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** A moment as the date and time in the UK: 1 Jul 2026, 12:30am */
+export function updatedLabel(updatedAt: string): string {
+  const part = Object.fromEntries(
+    inLondon.formatToParts(new Date(updatedAt)).map(({ type, value }) => [type, value]),
+  );
+  const month = months[Number(part.month) - 1]?.slice(0, 3);
+  return `${Number(part.day)} ${month} ${part.year}, ${clock(`${part.hour}:${part.minute}`)}`;
+}
+
+/** An allergen list that hasn't been entered is "not known", never "none" */
+export function allergenText(allergens: readonly string[] | null): string {
+  if (!allergens) return 'not known';
+  if (!allergens.length) return 'none of the 14';
+  return allergens.map((name) => name.replace('-', ' ')).join(', ');
 }

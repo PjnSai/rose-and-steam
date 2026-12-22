@@ -15,9 +15,7 @@ async function box(page: Page, selector: string) {
 
 const main = (page: Page) => page.getByRole('main');
 
-test('the home banner holds the message and a way to the contact page', async ({
-  page,
-}) => {
+test('the home banner holds the message and a way to the menu', async ({ page }) => {
   await page.setViewportSize(desktop);
   await page.goto('/');
 
@@ -28,13 +26,13 @@ test('the home banner holds the message and a way to the contact page', async ({
     'Cakes, baked buns and steamed buns.',
   );
 
-  const button = banner.getByRole('link', { name: 'Visit us' });
+  const button = banner.getByRole('link', { name: 'See the menu' });
   await expect(button).toHaveCSS('background-color', 'rgb(0, 0, 0)');
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(button).toHaveCSS('border-radius', '0px');
   expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await button.click();
-  await expect(page).toHaveURL('/contact/');
+  await expect(page).toHaveURL('/menu/');
 });
 
 // No picture yet (step 10). One is put in here to see where it would go
@@ -94,6 +92,19 @@ test('home lists the popular items as a numbered price list', async ({ page }) =
   // Pink is for white only
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(section).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
+test('popular items show their stock, and when it was updated', async ({ page }) => {
+  await page.goto('/');
+
+  const rows = page.getByRole('region', { name: 'Popular items' }).getByRole('listitem');
+  await expect(rows).toHaveCount(popular.length);
+  for (const row of await rows.all()) {
+    // All four are in stock in the sample data
+    await expect(row.getByText('In stock', { exact: true })).toBeVisible();
+    await expect(row.getByText('In stock', { exact: true })).toHaveCSS('color', pink);
+    await expect(row.getByText('Updated 22 Dec 2026, 9am')).toBeVisible();
+  }
 });
 
 test('each price ends its row, on the same line as the rest', async ({ page }) => {
