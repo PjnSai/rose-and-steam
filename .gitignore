@@ -1,8 +1,46 @@
+# Packages and build output
 node_modules/
 dist/
 .astro/
 .wrangler/
+*.tsbuildinfo
+
+# Test and check output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+*.log
+
+# Local settings. Only the examples and fake test values are committed.
 .env
 .env.*
+*.env
+.envrc
+.dev.vars
+.dev.vars.*
 !.env.example
 !.env.test
+
+# Keys and other secret files
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa
+id_ed25519
+id_ecdsa
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+secrets/
+
+# Editor and system files
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
