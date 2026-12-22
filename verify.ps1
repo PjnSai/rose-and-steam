@@ -1,0 +1,99 @@
+# Runs every check, on a PC and in CI. Before the first run: npm ci --prefix web
+$ErrorActionPreference = 'Stop'
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+$env:ASTRO_TELEMETRY_DISABLED = '1'
+
+$root = $PSScriptRoot
+$web = Join-Path $root 'web'
+$failed = @()
+
+function Invoke-Check([string]$name, [scriptblock]$check) {
+  Write-Host "`n== $name"
+  try {
+    $global:LASTEXITCODE = 0
+    & $check
+    if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
+    Write-Host "passed: $name"
+  }
+  catch {
+    Write-Host "FAILED: $name ($_)"
+    $script:failed += $name
+  }
+}
+
+# gitleaks can only scan a folder, so copy what Git would commit into one
+function Find-SecretsInFiles {
+  $copy = Join-Path ([IO.Path]::GetTempPath()) "secret-scan-$([guid]::NewGuid())"
+  try {
+    foreach ($file in git -c core.quotePath=false ls-files --cached --others --exclude-standard) {
+      if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
+      $target = Join-Path $copy $file
+      [IO.Directory]::CreateDirectory((Split-Path $target)) | Out-Null
+      Copy-Item -LiteralPath $file -Destination $target
+    }
+    gitleaks dir $copy --no-banner --redact --verbose
+  }
+  finally {
+    if (Test-Path -LiteralPath $copy) { Remove-Item -LiteralPath $copy -Recurse -Force }
+  }
+}
+
+# Every path staged or ever committed, checked against every ignore rule. That
+# covers secret files (.gitignore) and private files (.git/info/exclude).
+function Find-ForbiddenFiles {
+  if ((git rev-parse --is-shallow-repository) -ne 'false') { throw 'full history is needed' }
+
+  $exclude = git rev-parse --git-path info/exclude
+  if (-not (Test-Path -LiteralPath $exclude) -or @(Get-Content -LiteralPath $exclude) -cnotcontains '*.md') {
+    throw "the private-file rules are missing from $exclude"
+  }
+
+  $staged = @(git -c core.quotePath=false ls-files)
+  if ($LASTEXITCODE -ne 0) { throw 'could not list files' }
+  $past = @(git -c core.quotePath=false log --all -m --no-renames --name-only --format=)
+  if ($LASTEXITCODE -ne 0) { throw 'could not read history' }
+  $paths = $staged + $past | Where-Object { $_ } | Sort-Object -Unique
+
+  # NUL separators, because Windows line endings would break the matching
+  $output = (($paths -join "`0") + "`0") | git check-ignore --no-index --stdin -z
+  # 0 means something matched, 1 means nothing did
+  if ($LASTEXITCODE -gt 1) { throw 'git check-ignore failed' }
+  $global:LASTEXITCODE = 0
+
+  $found = @(($output -join "`n") -split "`0" | Where-Object { $_.Trim() })
+  if ($found) {
+    $found | ForEach-Object { Write-Host "  $_" }
+    throw 'these files must not be in the repository or its history'
+  }
+}
+
+if (-not (Test-Path (Join-Path $web 'node_modules'))) {
+  Write-Host 'Packages are missing. Run: npm ci --prefix web'
+  exit 1
+}
+
+Push-Location $web
+try {
+  Invoke-Check 'Format' { npm run --silent format:check }
+  Invoke-Check 'Lint' { npm run --silent lint }
+  Invoke-Check 'Types' { npm run --silent types }
+  Invoke-Check 'Tests' { npm run --silent test }
+  Invoke-Check 'Build' { npm run --silent build }
+  Invoke-Check 'Dependency audit' { npm audit --audit-level=low }
+}
+finally { Pop-Location }
+
+Push-Location $root
+try {
+  Invoke-Check 'Secrets in history' { gitleaks git . --no-banner --redact --verbose }
+  Invoke-Check 'Secrets in staged changes' { gitleaks git . --staged --no-banner --redact --verbose }
+  Invoke-Check 'Secrets in files' { Find-SecretsInFiles }
+  Invoke-Check 'Private and secret files' { Find-ForbiddenFiles }
+}
+finally { Pop-Location }
+
+if ($failed) {
+  Write-Host "`nFailed: $($failed -join ', ')"
+  exit 1
+}
+Write-Host "`nAll checks passed."

@@ -1,0 +1,30 @@
+{
+  "name": "rose-and-steam-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --max-warnings 0 .",
+    "types": "astro check --minimumFailingSeverity warning",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "astro": "7.5.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}
