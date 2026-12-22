@@ -1,3 +1,7 @@
 .astro/
+.wrangler/
+blob-report/
 dist/
 package-lock.json
+playwright-report/
+test-results/

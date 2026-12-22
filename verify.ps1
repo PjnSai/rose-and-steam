@@ -79,6 +79,8 @@ try {
   Invoke-Check 'Types' { npm run --silent types }
   Invoke-Check 'Tests' { npm run --silent test }
   Invoke-Check 'Build' { npm run --silent build }
+  # Builds again and starts its own server. A missing browser is a failure.
+  Invoke-Check 'Browser checks' { npm run --silent test:browser }
   Invoke-Check 'Dependency audit' { npm audit --audit-level=low }
 }
 finally { Pop-Location }

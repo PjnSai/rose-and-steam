@@ -18,4 +18,9 @@ const checkSiteData = {
   },
 };
 
-export default defineConfig({ integrations: [checkSiteData] });
+export default defineConfig({
+  integrations: [checkSiteData],
+  // The content policy in public/_headers blocks inline code, so keep it in files
+  build: { inlineStylesheets: 'never' },
+  vite: { build: { assetsInlineLimit: 0 } },
+});

@@ -48,6 +48,11 @@ jobs:
 
       - run: npm ci --prefix web
 
+      # The version comes from the Playwright package in the lock file
+      - name: Install the browser for the browser checks
+        working-directory: web
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+
       - name: Run every check
         shell: pwsh
         run: ./verify.ps1
