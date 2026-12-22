@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "site.json",
+  "description": "Everything the public site needs. Rules a schema can't express are checked in web/src/data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "releaseId",
+    "publishedAt",
+    "contact",
+    "hours",
+    "closedDays",
+    "banner",
+    "home",
+    "menu",
+    "gallery"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "releaseId": { "type": "integer", "minimum": 0 },
+    "publishedAt": { "$ref": "#/$defs/dateTime" },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phone", "mobile", "address", "deliveryMessage"],
+      "properties": {
+        "phone": { "$ref": "#/$defs/shortText" },
+        "mobile": { "$ref": "#/$defs/shortText" },
+        "address": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lines", "town", "postcode"],
+          "properties": {
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": { "$ref": "#/$defs/name" }
+            },
+            "town": { "$ref": "#/$defs/name" },
+            "postcode": { "$ref": "#/$defs/shortText" }
+          }
+        },
+        "deliveryMessage": { "$ref": "#/$defs/longText" }
+      }
+    },
+    "hours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ],
+      "properties": {
+        "monday": { "$ref": "#/$defs/day" },
+        "tuesday": { "$ref": "#/$defs/day" },
+        "wednesday": { "$ref": "#/$defs/day" },
+        "thursday": { "$ref": "#/$defs/day" },
+        "friday": { "$ref": "#/$defs/day" },
+        "saturday": { "$ref": "#/$defs/day" },
+        "sunday": { "$ref": "#/$defs/day" }
+      }
+    },
+    "closedDays": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "reason"],
+        "properties": {
+          "date": { "$ref": "#/$defs/date" },
+          "reason": { "$ref": "#/$defs/name" }
+        }
+      }
+    },
+    "banner": {
+      "type": ["string", "null"],
+      "maxLength": 300,
+      "pattern": "^[^\\s\\p{Cc}]([^\\p{Cc}]*[^\\s\\p{Cc}])?$"
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message", "photo", "steps", "popularItems"],
+      "properties": {
+        "message": { "$ref": "#/$defs/longText" },
+        "photo": { "$ref": "#/$defs/photo" },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "text"],
+            "properties": {
+              "title": { "$ref": "#/$defs/name" },
+              "text": { "$ref": "#/$defs/longText" }
+            }
+          }
+        },
+        "popularItems": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/itemNumber" }
+        }
+      }
+    },
+    "menu": {
+      "type": "array",
+      "maxItems": 300,
+      "items": { "$ref": "#/$defs/menuItem" }
+    },
+    "gallery": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["designNo", "photo", "description", "tags"],
+        "properties": {
+          "designNo": { "type": "integer", "minimum": 1 },
+          "photo": { "$ref": "#/$defs/photo", "type": "object" },
+          "description": { "$ref": "#/$defs/mediumText" },
+          "tags": {
+            "type": "array",
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/shortText" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "shortText": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[^\\s\\p{Cc}]([^\\p{Cc}]*[^\\s\\p{Cc}])?$"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[^\\s\\p{Cc}]([^\\p{Cc}]*[^\\s\\p{Cc}])?$"
+    },
+    "mediumText": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[^\\s\\p{Cc}]([^\\p{Cc}]*[^\\s\\p{Cc}])?$"
+    },
+    "longText": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^[^\\s\\p{Cc}]([^\\p{Cc}]*[^\\s\\p{Cc}])?$"
+    },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "dateTime": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$"
+    },
+    "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+    "day": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["opens", "closes"],
+      "properties": {
+        "opens": { "$ref": "#/$defs/time" },
+        "closes": { "$ref": "#/$defs/time" }
+      }
+    },
+    "itemNumber": { "type": "string", "pattern": "^[1-9][0-9]{0,2}[A-Z]?$" },
+    "price": { "type": "integer", "minimum": 1, "maximum": 100000 },
+    "photo": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["file", "width", "height", "alt"],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^photos/[a-z0-9-]{1,80}\\.(jpg|png|webp)$"
+        },
+        "width": { "type": "integer", "minimum": 1, "maximum": 1600 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 1600 },
+        "alt": { "$ref": "#/$defs/mediumText" }
+      }
+    },
+    "stock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "updatedAt"],
+      "properties": {
+        "state": { "enum": ["in", "low", "out", "back"] },
+        "count": { "type": "integer", "minimum": 1, "maximum": 999 },
+        "backOn": { "$ref": "#/$defs/date" },
+        "updatedAt": { "$ref": "#/$defs/dateTime" }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["state"], "properties": { "state": { "const": "low" } } },
+          "then": { "required": ["count"] },
+          "else": { "properties": { "count": false } }
+        },
+        {
+          "if": { "required": ["state"], "properties": { "state": { "const": "back" } } },
+          "then": { "required": ["backOn"] },
+          "else": { "properties": { "backOn": false } }
+        }
+      ]
+    },
+    "menuItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "type",
+        "nameEn",
+        "nameZh",
+        "pack",
+        "pricePer",
+        "allergens",
+        "stock",
+        "photo"
+      ],
+      "properties": {
+        "number": { "$ref": "#/$defs/itemNumber" },
+        "type": { "enum": ["baked", "steamed", "cake"] },
+        "nameEn": { "$ref": "#/$defs/name" },
+        "nameZh": { "$ref": "#/$defs/name" },
+        "pack": { "$ref": "#/$defs/shortText" },
+        "pricePence": { "$ref": "#/$defs/price" },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nameEn", "nameZh", "pricePence"],
+            "properties": {
+              "nameEn": { "$ref": "#/$defs/name" },
+              "nameZh": { "$ref": "#/$defs/name" },
+              "pricePence": { "$ref": "#/$defs/price" }
+            }
+          }
+        },
+        "pricePer": { "enum": ["item", "pack"] },
+        "allergens": {
+          "type": ["array", "null"],
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "celery",
+              "gluten",
+              "crustaceans",
+              "eggs",
+              "fish",
+              "lupin",
+              "milk",
+              "molluscs",
+              "mustard",
+              "peanuts",
+              "sesame",
+              "soya",
+              "sulphites",
+              "tree-nuts"
+            ]
+          }
+        },
+        "stock": { "$ref": "#/$defs/stock" },
+        "photo": { "$ref": "#/$defs/photo" }
+      },
+      "if": { "required": ["variants"] },
+      "then": { "properties": { "pricePence": false } },
+      "else": { "required": ["pricePence"] }
+    }
+  }
+}

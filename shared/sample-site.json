@@ -1,0 +1,642 @@
+{
+  "schemaVersion": 1,
+  "releaseId": 0,
+  "publishedAt": "2026-12-22T09:00:00Z",
+  "contact": {
+    "phone": "01632 960123",
+    "mobile": "07700 900123",
+    "address": {
+      "lines": ["12 Lantern Row"],
+      "town": "Exampleton",
+      "postcode": "ZZ1 1ZZ"
+    },
+    "deliveryMessage": "We don't deliver. Please collect from the shop."
+  },
+  "hours": {
+    "monday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "tuesday": {
+      "opens": "11:00",
+      "closes": "18:00"
+    },
+    "wednesday": null,
+    "thursday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "friday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "saturday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "sunday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    }
+  },
+  "closedDays": [
+    {
+      "date": "2026-12-25",
+      "reason": "Christmas Day"
+    },
+    {
+      "date": "2026-12-26",
+      "reason": "Boxing Day"
+    },
+    {
+      "date": "2027-01-01",
+      "reason": "New Year's Day"
+    }
+  ],
+  "banner": null,
+  "home": {
+    "message": "Cakes, baked buns and steamed buns.",
+    "photo": null,
+    "steps": [
+      {
+        "title": "Choose your cake",
+        "text": "Pick a size, a flavour and decorations."
+      },
+      {
+        "title": "Send it to us",
+        "text": "Tell us the date you would like it."
+      },
+      {
+        "title": "We reply",
+        "text": "We agree the price and design by email or phone."
+      }
+    ],
+    "popularItems": ["2", "8", "10", "26"]
+  },
+  "menu": [
+    {
+      "number": "1",
+      "type": "baked",
+      "nameEn": "Sausage Cheese Bun",
+      "nameZh": "芝士腸餐包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "2",
+      "type": "baked",
+      "nameEn": "Roast Pork Bun",
+      "nameZh": "叉燒餐包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "2A",
+      "type": "baked",
+      "nameEn": "Mini Roast Pork Crispy Top Bun",
+      "nameZh": "迷你菠蘿叉燒包",
+      "pack": "Pack of 5",
+      "pricePence": 550,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "low",
+        "count": 3,
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "3",
+      "type": "baked",
+      "nameEn": "Double Sausage Bun",
+      "nameZh": "腸仔餐包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "4",
+      "type": "baked",
+      "nameEn": "Curry Chicken Bun",
+      "nameZh": "咖喱雞包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "mustard"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "5",
+      "type": "baked",
+      "nameEn": "Coconut Bun",
+      "nameZh": "椰絲餐包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "6",
+      "type": "baked",
+      "nameEn": "Red Bean Paste Bun",
+      "nameZh": "豆沙包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "7",
+      "type": "baked",
+      "nameEn": "Coconut Cream Bun",
+      "nameZh": "奶油椰絲包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "8",
+      "type": "baked",
+      "nameEn": "Crispy Top Bun",
+      "nameZh": "菠蘿包",
+      "pack": "Pack of 2",
+      "pricePence": 350,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "9",
+      "type": "baked",
+      "nameEn": "Cocktail Bun",
+      "nameZh": "雞尾包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "10",
+      "type": "baked",
+      "nameEn": "Egg Tart",
+      "nameZh": "蛋撻",
+      "pack": "Box of 4",
+      "pricePence": 520,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "11",
+      "type": "baked",
+      "nameEn": "Sweet Heart Cake",
+      "nameZh": "老婆餅",
+      "pack": "Box of 4",
+      "pricePence": 420,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "sesame"],
+      "stock": {
+        "state": "out",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "12",
+      "type": "baked",
+      "nameEn": "Smile Puff (lotus seed paste)",
+      "nameZh": "笑口酥",
+      "pack": "Box of 4",
+      "pricePence": 420,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "13",
+      "type": "baked",
+      "nameEn": "Barbecue Pork Puffs",
+      "nameZh": "叉燒酥",
+      "pack": "Box of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "14",
+      "type": "baked",
+      "nameEn": "Curry Chicken Puff",
+      "nameZh": "咖喱雞酥",
+      "pack": "Box of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "mustard"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "15",
+      "type": "baked",
+      "nameEn": "Mini Custard Crispy Top Bun",
+      "nameZh": "迷你菠蘿奶王包",
+      "pack": "Pack of 5",
+      "pricePence": 480,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "16",
+      "type": "baked",
+      "nameEn": "Mini Custard Bun",
+      "nameZh": "迷你奶王包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "17",
+      "type": "baked",
+      "nameEn": "You Tiao",
+      "nameZh": "油條",
+      "pack": "Each",
+      "pricePence": 220,
+      "pricePer": "item",
+      "allergens": null,
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "18",
+      "type": "baked",
+      "nameEn": "Meat Floss Bread Roll",
+      "nameZh": "香蔥肉鬆麵包卷",
+      "pack": "Pack of 2",
+      "pricePence": 550,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "20",
+      "type": "steamed",
+      "nameEn": "Large Steamed Bun (pork, fungus, mushroom, egg, Chinese sausage)",
+      "nameZh": "大包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "21",
+      "type": "steamed",
+      "nameEn": "Steamed Pork with Chinese Mushroom Bun",
+      "nameZh": "豬肉木耳冬菇蒸包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "22",
+      "type": "steamed",
+      "nameEn": "Steamed Vegetarian Bun (fungus, Chinese mushroom, vermicelli, carrot, onion)",
+      "nameZh": "素菜包",
+      "pack": "Pack of 4",
+      "pricePence": 460,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "back",
+        "backOn": "2026-12-28",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "23",
+      "type": "steamed",
+      "nameEn": "Steamed Special Bun (prawn, pork, vegetables)",
+      "nameZh": "菜肉包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "crustaceans", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "24",
+      "type": "steamed",
+      "nameEn": "Steamed Chicken Bun",
+      "nameZh": "雞肉包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "25",
+      "type": "steamed",
+      "nameEn": "Black Sesame Bun",
+      "nameZh": "黑芝麻包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "26",
+      "type": "steamed",
+      "nameEn": "Steamed Roast Pork Bun",
+      "nameZh": "叉燒蒸包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "27",
+      "type": "steamed",
+      "nameEn": "Steamed Chinese Sausage Bun",
+      "nameZh": "臘腸蒸包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": null,
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "28",
+      "type": "steamed",
+      "nameEn": "Plain Steamed Bun",
+      "nameZh": "饅頭",
+      "pack": "Pack of 6",
+      "pricePence": 300,
+      "pricePer": "pack",
+      "allergens": ["gluten"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "29",
+      "type": "steamed",
+      "nameEn": "Steamed Custard Bun",
+      "nameZh": "奶黃蒸包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "30",
+      "type": "steamed",
+      "nameEn": "Steamed Red Bean Paste Bun",
+      "nameZh": "豆沙蒸包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "31",
+      "type": "steamed",
+      "nameEn": "Steamed Lotus Seed Paste Bun",
+      "nameZh": "蓮蓉蒸包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "32",
+      "type": "steamed",
+      "nameEn": "Steamed Glutinous Rice Roll",
+      "nameZh": "糯米卷",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": null,
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "38",
+      "type": "cake",
+      "nameEn": "Soft Sponge Cake",
+      "nameZh": "紙杯蛋糕",
+      "pack": "Pack of 2",
+      "pricePence": 280,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "41",
+      "type": "cake",
+      "nameEn": "Cup Cake",
+      "nameZh": "奶油紙杯蛋糕",
+      "pack": "Box of 6",
+      "pricePence": 230,
+      "pricePer": "item",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    },
+    {
+      "number": "44",
+      "type": "cake",
+      "nameEn": "Swiss Roll",
+      "nameZh": "瑞士卷",
+      "pack": "Each",
+      "variants": [
+        {
+          "nameEn": "Vanilla",
+          "nameZh": "原味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Mango",
+          "nameZh": "芒果味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Coffee",
+          "nameZh": "咖啡味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Strawberry",
+          "nameZh": "草莓味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Pandan",
+          "nameZh": "香蘭葉味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Chestnut",
+          "nameZh": "栗子味",
+          "pricePence": 800
+        },
+        {
+          "nameEn": "Durian",
+          "nameZh": "榴蓮味",
+          "pricePence": 1000
+        }
+      ],
+      "pricePer": "item",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": null
+    }
+  ],
+  "gallery": []
+}
