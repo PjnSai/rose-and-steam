@@ -1,0 +1,75 @@
+---
+// The whole-weight files say which characters each font file covers, so a visitor
+// only downloads the ones a page uses
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+
+// A new page goes in one of these lists. A test fails if it is in neither.
+const mainMenu = [{ href: '/', name: 'Home' }];
+const footerMenu = [
+  { href: '/allergens/', name: 'Allergens' },
+  { href: '/privacy/', name: 'Privacy' },
+  { href: '/accessibility/', name: 'Accessibility' },
+];
+const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | Rose & Steam` : 'Rose & Steam'}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <p class="notice">
+        <span class="width">
+          Portfolio demo. This bakery is made up. Nothing can be ordered.
+        </span>
+      </p>
+      <div class="width bar">
+        <a class="name" href="/">
+          Rose &amp; Steam
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {mainMenu.map(({ href, name }) => (
+              <li>
+                <a href={href} aria-current={current(href)}>
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main class="width" id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer>
+      <nav class="width" aria-label="Footer">
+        <ul>
+          {footerMenu.map(({ href, name }) => (
+            <li>
+              <a href={href} aria-current={current(href)}>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </footer>
+  </body>
+</html>

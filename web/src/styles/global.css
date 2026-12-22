@@ -1,0 +1,148 @@
+/* Sizes of text are in rem, so they follow the visitor's own text size setting */
+:root {
+  --white: #fff;
+  --ink: #111;
+  --pink: #d6006c;
+  --steam-blue: #e3f2f9;
+  --line: #ddd;
+}
+
+/* Pages fade softly, except for anyone who has asked for less movement */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: Poppins, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1,
+h2 {
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+/* Keeps lines to 65 characters. "ch" is the width of a 0, which is wider than
+   the average letter, so the number here is lower. */
+p {
+  max-width: 48ch;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Focused by the skip link only, so a box around the whole page would not help */
+main:focus {
+  outline: none;
+}
+
+.width {
+  display: block;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  display: block;
+  padding: 0.625rem 28px;
+}
+
+.notice {
+  max-width: none;
+  margin: 0;
+  padding-block: 0.5rem;
+  background: var(--steam-blue);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 2rem;
+  padding-block: 0.5rem;
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+main {
+  padding-block: 1rem 3rem;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 0.5rem;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+nav a[aria-current='page'] {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
