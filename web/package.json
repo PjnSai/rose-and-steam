@@ -20,6 +20,7 @@
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
+    "pdfjs-dist": "6.5.438",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sharp": "0.35.6",
