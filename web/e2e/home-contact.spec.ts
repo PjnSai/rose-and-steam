@@ -27,7 +27,7 @@ test('home opens with a photo across the page, and a way to the menu', async ({
   const panel = page.locator('.shop .message');
   await expect(panel).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(panel.getByRole('heading', { level: 1 })).toHaveText(
-    'Cakes, baked buns and steamed buns.',
+    'Baked buns, steamed buns and cakes.',
   );
   const button = panel.getByRole('link', { name: 'See the menu' });
   await expect(button).toHaveCSS('background-color', 'rgb(0, 0, 0)');

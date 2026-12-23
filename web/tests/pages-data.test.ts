@@ -440,7 +440,7 @@ describe('photos follow the data', () => {
   test('with no home photo the message is still there, with no picture', () => {
     expect(picturesIn(original.home, 'shop')).toContain('<img');
     expect(bare.home).toContain('class="shop plain"');
-    expect(bare.homeText).toContain('Cakes, baked buns and steamed buns.');
+    expect(bare.homeText).toContain('Baked buns, steamed buns and cakes.');
     expect(tags(bare.home)).toEqual([]);
   });
 
