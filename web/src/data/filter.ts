@@ -39,5 +39,6 @@ export function filterSummary(
     const why = unknown === 1 ? 'is hidden because its' : 'are hidden because their';
     text += ` ${unknown} ${items(unknown)} ${why} allergens are not known.`;
   }
+  if (shown === 0 && excluded.length) text += ' Choose fewer allergens to see more.';
   return text;
 }

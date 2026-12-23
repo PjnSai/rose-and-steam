@@ -255,6 +255,14 @@ test('a line says what is shown, and why items are missing', async ({ page }) =>
   await expect(status).toContainText('1 item is hidden because its allergens');
   await typeButton(page, 'Cakes').click();
   await expect(status).not.toContainText('not known');
+
+  // Every cake has milk
+  await allergenButton(page, 'Milk').click();
+  await expect(shown(page)).toHaveCount(0);
+  await expect(status).toHaveText(
+    'No items match. Leaving out anything with milk, sesame or soya. ' +
+      'Choose fewer allergens to see more.',
+  );
 });
 
 test('the filters work with a keyboard alone', async ({ page }) => {

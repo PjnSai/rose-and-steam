@@ -124,7 +124,14 @@ describe('the line saying what is shown', () => {
   test('when nothing matches', () => {
     expect(summary(0, 3, ['gluten'])).toBe(
       'No items match. Leaving out anything with gluten. ' +
-        '3 items are hidden because their allergens are not known.',
+        '3 items are hidden because their allergens are not known. ' +
+        'Choose fewer allergens to see more.',
     );
+    expect(summary(0, 0, ['milk'])).toBe(
+      'No items match. Leaving out anything with milk. ' +
+        'Choose fewer allergens to see more.',
+    );
+    // With none left out, fewer allergens would not help
+    expect(summary(0, 0, [])).toBe('No items match.');
   });
 });
