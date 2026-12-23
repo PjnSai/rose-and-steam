@@ -31,7 +31,11 @@ const checkSiteData = {
 export default defineConfig({
   integrations: [checkSiteData],
   // The content policy in public/_headers blocks inline code, so keep it in files
-  build: { inlineStylesheets: 'never' },
+  build: {
+    inlineStylesheets: 'never',
+    // Most of a build is making smaller copies of photos, which other threads do
+    concurrency: 4,
+  },
   vite: {
     build: { assetsInlineLimit: 0 },
     define: { __SITE_FOLDER__: JSON.stringify(siteFolder) },
