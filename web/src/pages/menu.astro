@@ -2,17 +2,15 @@
 import ItemRow from '../components/ItemRow.astro';
 import MenuFilters from '../components/MenuFilters.astro';
 import Photo from '../components/Photo.astro';
+import { fileSize } from '../data/format.ts';
 import { site } from '../data/load.ts';
-import { menuSections } from '../data/menu.ts';
+import { MENU_PDF, menuParts } from '../data/menu.ts';
 import { stripPhotos } from '../data/pictures.ts';
 import Base from '../layouts/Base.astro';
+import { menuPdf } from '../print/menu-pdf.ts';
 
-const sections = menuSections
-  .map((section) => ({
-    ...section,
-    items: site.menu.filter((item) => item.type === section.type),
-  }))
-  .filter((section) => section.items.length);
+const sections = menuParts(site.menu);
+const pdf = await menuPdf();
 const strip = stripPhotos(site);
 // Baked buns on the left of the board, everything else on the right
 const columns = [
@@ -31,6 +29,11 @@ const columns = [
       Allergens shown here are examples made up for the demo.{' '}
       <a href="/allergens/">About allergens</a>
     </p>
+    {pdf && (
+      <a class="tap" href={`/${MENU_PDF}`} download>
+        Download menu (PDF), {fileSize(pdf.length)}
+      </a>
+    )}
   </div>
 
   {strip.length > 0 && (

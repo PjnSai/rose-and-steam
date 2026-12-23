@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import { MENU_PDF } from './src/data/menu.ts';
 import { photoProblems } from './src/data/photo-files.ts';
 import { parseSite } from './src/data/site.ts';
 
@@ -14,11 +15,20 @@ const siteData = (
 // Photos sit beside the data file
 const siteFolder = dirname(siteData);
 
+let outDir;
+
 // Stops a build on bad data or a bad photo, even if no page reads it
 const checkSiteData = {
   name: 'check-site-data',
   hooks: {
+    'astro:config:done': ({ config }) => {
+      outDir = config.outDir;
+    },
     'astro:build:start': async () => {
+      // Astro empties the folder only once these checks pass, and an old menu must
+      // not outlive a build that fails
+      rmSync(new URL(MENU_PDF, outDir), { force: true });
+
       const site = parseSite(readFileSync(siteData, 'utf8'));
       const problems = await photoProblems(site, siteFolder);
       if (problems.length) {
