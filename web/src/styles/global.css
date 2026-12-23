@@ -182,7 +182,7 @@ nav a {
   text-decoration: none;
 }
 
-nav a[aria-current='page'] {
+nav a[aria-current] {
   color: var(--pink);
   text-decoration: underline;
   text-underline-offset: 0.3em;
@@ -558,7 +558,8 @@ h2 .chinese {
   border-top: 1px solid var(--line);
 }
 
-.more a {
+.more a,
+.tap {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -593,13 +594,119 @@ h2 .chinese {
   margin: 0;
 }
 
-.band img {
+.band .width > img {
   flex: 1 1 min(24rem, 100%);
   width: 100%;
   min-width: 0;
   max-width: 540px;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+/* The next cakes, side by side. However many there are, they fill the row */
+.band .next {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  margin-block: 1.5rem 0;
+  list-style: none;
+}
+
+.next li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.next a,
+.wall a {
+  display: block;
+}
+
+.next img {
+  width: 100%;
+  height: min(36vw, 450px);
+  object-fit: cover;
+}
+
+.gallery-top {
+  padding-block: 2rem 1rem;
+}
+
+.gallery-top h1 {
+  margin: 0;
+  font-size: 2.25rem;
+}
+
+.gallery-top p {
+  margin-block: 0.5rem;
+}
+
+/* Edge to edge, with thin gaps. Tall frames, so that a tall cake fits */
+.wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wall img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* Inside the photo, as there is no room around it. White beside black, so it shows
+   on any photo */
+.wall a:focus-visible {
+  position: relative;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.wall a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 3px solid var(--white);
+}
+
+.page-links {
+  padding-top: 1.5rem;
+}
+
+.page-links a {
+  justify-content: center;
+}
+
+/* Among other words, so underlined like any link in the text */
+.page-links a[rel],
+.cake nav a {
+  text-decoration: underline;
+}
+
+/* One cake: all of its photo, then its words, beside it on a wide screen */
+.cake {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem 3rem;
+  padding-top: 1rem;
+}
+
+.cake img {
+  width: 100%;
+}
+
+.cake h1 {
+  margin: 0 0 1rem;
+}
+
+.cake h2 {
+  margin: 1.5rem 0 0;
+  font-weight: 500;
+  font-size: 1rem;
 }
 
 /* The number stays in view beside each step */
@@ -720,12 +827,24 @@ address {
     margin-top: 4.75rem;
   }
 
-  .menu-top h1 {
+  .menu-top h1,
+  .gallery-top h1 {
     font-size: 4rem;
+  }
+
+  .cake {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    padding-top: 2rem;
   }
 
   .menu-part h2 {
     font-size: 2.5rem;
+  }
+}
+
+@media (min-width: 600px) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -753,6 +872,10 @@ address {
 
 /* In px, so that larger text doesn't swap a desktop to the phone layout */
 @media (min-width: 1000px) {
+  .wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .board {
     display: flex;
     align-items: flex-start;

@@ -220,9 +220,11 @@ test('the custom cakes band has one large photo beside its words', async ({ page
 
     await expect(page.locator('.band')).toHaveCSS('background-color', blue);
     expect((await box(page, '.band')).width).toBeGreaterThanOrEqual(size.width - 20);
-    await expect(page.locator('.band img')).toHaveCount(1);
+    // The row of smaller ones under it has its own tests, in gallery.spec.ts
+    const large = '.band img:not(li img)';
+    await expect(page.locator(large)).toHaveCount(1);
     const words = await box(page, '.band .words');
-    const photo = await box(page, '.band img');
+    const photo = await box(page, large);
     if (size === desktop) {
       expect(photo.width).toBeGreaterThanOrEqual(400);
       expect(photo.x).toBeGreaterThanOrEqual(words.x + words.width);
@@ -234,12 +236,14 @@ test('the custom cakes band has one large photo beside its words', async ({ page
 });
 
 // With no gallery cakes there is no picture at all (tests/pages-data.test.ts).
-// Taking it out here shows that no room is kept for it
-test('without its photo the band leaves no gap', async ({ page }) => {
+// Taking them out here shows that no room is kept for them
+test('without its photos the band leaves no gap', async ({ page }) => {
   for (const size of [desktop, phone]) {
     await page.setViewportSize(size);
     await page.goto('/');
-    await page.locator('.band img').evaluate((photo) => photo.remove());
+    await page
+      .locator('.band img, .band ul')
+      .evaluateAll((all) => all.forEach((photo) => photo.remove()));
 
     const band = await box(page, '.band');
     const words = await box(page, '.band .words');
@@ -344,11 +348,15 @@ test('nothing on home or contact stands empty', async ({ page }) => {
       .locator('*:not(br, img)')
       .evaluateAll((all) =>
         all
+          // A photo that is a link has no text, but isn't empty
           .filter((element) => !element.textContent?.trim())
+          .filter((element) => !element.querySelector('img[alt]:not([alt=""])'))
           .map((element) => element.outerHTML.slice(0, 80)),
       );
     expect(empty, path).toEqual([]);
-    // The gallery page is step 10b
-    await expect(page.getByText(/gallery/i), path).toHaveCount(0);
+    // The main menu's link, and on home the one in the band
+    await expect(page.getByText(/gallery/i), path).toHaveText(
+      path === '/' ? ['Gallery', 'See the gallery'] : ['Gallery'],
+    );
   }
 });

@@ -15,18 +15,25 @@ const errorPages = ['/something-went-wrong/', missingAddress];
 
 const allPaths = () => builtPages().map((page) => page.path);
 const navLinks = (page: Page) => page.getByRole('navigation').getByRole('link');
+// The gallery's other pages and its cakes are reached from the gallery itself
+const inGallery = (path: string) => /^\/gallery\/./.test(path);
 
 test('every page can be reached from the menu or footer', async ({ page, request }) => {
-  const listed = allPaths().filter((path) => !errorPages.includes(path));
+  const listed = allPaths().filter(
+    (path) => !errorPages.includes(path) && !inGallery(path),
+  );
+  expect(listed).toContain('/gallery/');
   expect(listed).toEqual(expect.arrayContaining(['/', ...Object.keys(smallPages)]));
   expect(allPaths()).toContain('/something-went-wrong/');
 
   const targets = new Set<string>();
   for (const path of allPaths()) {
     await page.goto(path);
-    const links = await navLinks(page).evaluateAll((all) =>
-      all.map((link) => link.getAttribute('href') ?? ''),
-    );
+    // Only the two that every page has, as the gallery has more of its own
+    const links = await page
+      .getByRole('navigation', { name: /^(Main|Footer)$/ })
+      .getByRole('link')
+      .evaluateAll((all) => all.map((link) => link.getAttribute('href') ?? ''));
     expect(links, path).toEqual(expect.arrayContaining(listed));
     links.forEach((link) => targets.add(link));
   }
@@ -35,6 +42,23 @@ test('every page can be reached from the menu or footer', async ({ page, request
     const response = await request.get(target, { maxRedirects: 0 });
     expect(response.status(), target).toBe(200);
   }
+});
+
+test('every page of the gallery can be reached from the gallery', async ({ page }) => {
+  const reached = new Set(['/gallery/']);
+  // A set also hands out what is added to it on the way
+  for (const path of reached) {
+    await page.goto(path);
+    const links = await page
+      .getByRole('main')
+      .getByRole('link')
+      .evaluateAll((all) => all.map((link) => link.getAttribute('href') ?? ''));
+    links.filter(inGallery).forEach((link) => reached.add(link));
+  }
+
+  const built = allPaths().filter((path) => path.startsWith('/gallery/'));
+  expect(built.length).toBeGreaterThan(30);
+  expect([...reached].sort()).toEqual(built.sort());
 });
 
 test('the links open their pages and mark the current one', async ({ page }) => {

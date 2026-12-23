@@ -1,0 +1,98 @@
+---
+// The photo wall: the whole gallery and each group, 12 cakes to a page
+import type { GetStaticPaths } from 'astro';
+import Photo from '../../components/Photo.astro';
+import {
+  cakeAddress,
+  groupsOf,
+  wallAddress,
+  wallPages,
+  type WallPage,
+} from '../../data/gallery.ts';
+import { site } from '../../data/load.ts';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = (() =>
+  wallPages(site.gallery).map((wall) => ({
+    // "/gallery/fruit/2/" is "fruit/2" here, and "/gallery/" is nothing
+    params: {
+      page: wallAddress(wall.group, wall.number).split('/').slice(2, -1).join('/'),
+    },
+    props: wall,
+  }))) satisfies GetStaticPaths;
+
+const { group, number, of, cakes } = Astro.props as WallPage;
+const heading = group ? `Gallery: ${group.name}` : 'Gallery';
+const groups = groupsOf(site.gallery);
+const pages = Array.from({ length: of }, (_, i) => i + 1);
+---
+
+<Base title={number > 1 ? `${heading}, page ${number}` : heading} fullWidth>
+  <div class="width gallery-top">
+    <h1>{heading}</h1>
+    {cakes.length > 0 ? (
+      <p>Examples to give you ideas. Yours can look completely different.</p>
+    ) : (
+      <p>The gallery is being updated.</p>
+    )}
+    {groups.length > 0 && (
+      <nav aria-label="Groups">
+        <ul>
+          {[null, ...groups].map((each) => (
+            <li>
+              <a
+                href={wallAddress(each)}
+                aria-current={each?.slug === group?.slug ? 'true' : undefined}
+              >
+                {each?.name ?? 'All'}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </div>
+
+  {cakes.length > 0 && (
+    <ul class="wall">
+      {cakes.map(({ designNo, photo }, i) => (
+        <li>
+          <a href={cakeAddress(designNo)}>
+            <Photo photo={photo} kind="wall" first={i === 0} eager={i < 3} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {of > 1 && (
+    <nav class="width page-links" aria-label="Pages">
+      <ul>
+        {number > 1 && (
+          <li>
+            <a href={wallAddress(group, number - 1)} rel="prev">
+              Previous page
+            </a>
+          </li>
+        )}
+        {pages.map((page) => (
+          <li>
+            <a
+              href={wallAddress(group, page)}
+              aria-current={page === number ? 'page' : undefined}
+            >
+              {page}
+            </a>
+          </li>
+        ))}
+        {number < of && (
+          <li>
+            <a href={wallAddress(group, number + 1)} rel="next">
+              Next page
+            </a>
+          </li>
+        )}
+      </ul>
+    </nav>
+  )}
+</Base>

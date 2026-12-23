@@ -3,22 +3,23 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { site } from '../../data/load.ts';
 import { copiesFor, makeCopy } from '../../data/photo-files.ts';
-import { copyWidths, picturesUsed } from '../../data/pictures.ts';
+import { copySizes, picturesUsed, type Size } from '../../data/pictures.ts';
 
 export const getStaticPaths = (async () => {
   const used = picturesUsed(site).map(({ photo, kind }) => ({
     photo,
-    widths: copyWidths(kind, photo.width),
+    sizes: copySizes(kind, photo),
   }));
   const copies = await copiesFor(__SITE_FOLDER__, used);
-  return copies.map(({ name, file, width }) => ({
+  return copies.map(({ name, file, size }) => ({
     params: { copy: name },
-    props: { file, width },
+    props: { file, size },
   }));
 }) satisfies GetStaticPaths;
 
-export const GET: APIRoute<{ file: string; width: number }> = async ({ props }) => {
-  const bytes = await makeCopy(__SITE_FOLDER__, props.file, props.width);
+export const GET: APIRoute<{ file: string; size: Size }> = async ({ props }) => {
+  const { file, size } = props;
+  const bytes = await makeCopy(__SITE_FOLDER__, file, size.width, size.height);
   return new Response(new Uint8Array(bytes), {
     headers: { 'Content-Type': 'image/webp' },
   });

@@ -1,6 +1,7 @@
 import { Ajv2020, type ErrorObject } from 'ajv/dist/2020.js';
 import schema from '../../../shared/site.schema.json' with { type: 'json' };
 import { contactProblems } from './contacts.ts';
+import { slugOf, slugProblem } from './gallery.ts';
 
 const matchesSchema = new Ajv2020({ allErrors: true, allowUnionTypes: true }).compile(
   schema,
@@ -13,7 +14,7 @@ type Checked = {
   closedDays: { date: string }[];
   home: { popularItems: string[] };
   menu: { number: string; stock: { backOn?: string; updatedAt: string } }[];
-  gallery: { designNo: number }[];
+  gallery: { designNo: number; tags: string[] }[];
 };
 
 // JSON.parse keeps only the last of two fields with the same name, so an earlier
@@ -79,6 +80,19 @@ function ruleProblems(site: Checked): string[] {
     site.gallery.map((design) => design.designNo),
     (i) => `/gallery/${i}/designNo`,
   );
+  // Each tag is a group with its own address
+  const tagAt = new Map<string, string>();
+  site.gallery.forEach(({ tags }, i) => {
+    tags.forEach((tag, j) => {
+      const slug = slugOf(tag);
+      const first = tagAt.get(slug) ?? tag;
+      tagAt.set(slug, first);
+      const shared =
+        first === tag ? undefined : `would share /gallery/${slug}/ with "${first}"`;
+      const wrong = slugProblem(slug) ?? shared;
+      if (wrong) found.push(`/gallery/${i}/tags/${j}: "${tag}" ${wrong}`);
+    });
+  });
   noRepeats(
     site.closedDays.map((day) => day.date),
     (i) => `/closedDays/${i}/date`,

@@ -2,13 +2,15 @@
 import ItemRow from '../components/ItemRow.astro';
 import Photo from '../components/Photo.astro';
 import Visit from '../components/Visit.astro';
+import { cakeAddress } from '../data/gallery.ts';
 import { site } from '../data/load.ts';
 import { menuSections } from '../data/menu.ts';
-import { bandPhoto, popularItems } from '../data/pictures.ts';
+import { bandPhoto, nextCakes, nextKind, popularItems } from '../data/pictures.ts';
 import Base from '../layouts/Base.astro';
 
 const { message, steps, photo } = site.home;
 const cake = bandPhoto(site);
+const next = nextCakes(site);
 // Buns first, then cakes, each in the order of the popular list
 const popular = popularItems(site);
 const parts = menuSections
@@ -59,9 +61,25 @@ const parts = menuSections
       <div class="words">
         <h2 id="custom">Custom cakes</h2>
         <p>Made to your design. Choose the size, flavour and decorations.</p>
+        {cake && (
+          <a class="tap" href="/gallery/">
+            See the gallery
+          </a>
+        )}
       </div>
       {cake && <Photo photo={cake} kind="band" />}
     </div>
+    {next.length > 0 && (
+      <ul class="width next">
+        {next.map(({ designNo, photo }) => (
+          <li>
+            <a href={cakeAddress(designNo)}>
+              <Photo photo={photo} kind={nextKind(next.length)} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 
   <section class="width part" aria-labelledby="steps">

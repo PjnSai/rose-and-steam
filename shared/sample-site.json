@@ -828,7 +828,293 @@
         "alt": "Placeholder drawing of a white cake topped with berries"
       },
       "description": "A round white cake with berries on top.",
-      "tags": ["fruit"]
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 2,
+      "photo": {
+        "file": "photos/cake-2.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pink cake topped with deep pink roses"
+      },
+      "description": "A round pink cake crowned with roses, with a white piped edge.",
+      "tags": ["Flowers"]
+    },
+    {
+      "designNo": 3,
+      "photo": {
+        "file": "photos/cake-3.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate cake with white icing running down it and round chocolates on top"
+      },
+      "description": "A chocolate cake with white icing running down the sides and round chocolates on top.",
+      "tags": ["Chocolate"]
+    },
+    {
+      "designNo": 4,
+      "photo": {
+        "file": "photos/cake-4.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a sky blue cake with a rainbow and white clouds"
+      },
+      "description": "A sky blue cake with a rainbow on top and little clouds around it.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 5,
+      "photo": {
+        "file": "photos/cake-5.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake of two tiers with pale pink roses"
+      },
+      "description": "Two white tiers with pale pink roses on each one.",
+      "tags": ["Flowers", "Tiered"]
+    },
+    {
+      "designNo": 6,
+      "photo": {
+        "file": "photos/cake-6.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pale pink cake covered in strawberries"
+      },
+      "description": "A wide, pale pink cake with whole strawberries all over the top.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 7,
+      "photo": {
+        "file": "photos/cake-7.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a tall cream cake with dark chocolate running down it and strawberries on top"
+      },
+      "description": "A tall cream cake with dark chocolate running down the sides and strawberries on top.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 8,
+      "photo": {
+        "file": "photos/cake-8.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a yellow cake with colourful stars"
+      },
+      "description": "A yellow cake with stars around the sides and three more standing on top.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 9,
+      "photo": {
+        "file": "photos/cake-9.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a cream cake piled with mango pieces"
+      },
+      "description": "A cream cake piled with pieces of mango.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 10,
+      "photo": {
+        "file": "photos/cake-10.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a square green cake with white daisies"
+      },
+      "description": "A square, pale green cake scattered with daisies.",
+      "tags": ["Flowers"]
+    },
+    {
+      "designNo": 11,
+      "photo": {
+        "file": "photos/cake-11.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a dark chocolate cake of two tiers with gold balls"
+      },
+      "description": "Two dark chocolate tiers with gold icing and gold balls.",
+      "tags": ["Chocolate", "Tiered"]
+    },
+    {
+      "designNo": 12,
+      "photo": {
+        "file": "photos/cake-12.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a long white cake covered in kiwi, orange and strawberries"
+      },
+      "description": "A long white cake covered in kiwi, orange slices and strawberries, for a bigger party.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 13,
+      "photo": {
+        "file": "photos/cake-13.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pale lilac cake of two tiers with mixed berries"
+      },
+      "description": "Two pale lilac tiers with mixed berries on top and between them.",
+      "tags": ["Fruit", "Tiered"]
+    },
+    {
+      "designNo": 14,
+      "photo": {
+        "file": "photos/cake-14.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake with three balloons and coloured sprinkles"
+      },
+      "description": "A white cake with coloured sprinkles and three balloons.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 15,
+      "photo": {
+        "file": "photos/cake-15.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pink heart-shaped cake edged with roses"
+      },
+      "description": "A pink heart edged with roses, with daisies in the middle.",
+      "tags": ["Flowers"]
+    },
+    {
+      "designNo": 16,
+      "photo": {
+        "file": "photos/cake-16.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pale green cake with kiwi and lemon slices"
+      },
+      "description": "A pale green cake with slices of kiwi and lemon.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 17,
+      "photo": {
+        "file": "photos/cake-17.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate cake with macarons, raspberries and chocolate shards"
+      },
+      "description": "A chocolate cake with macarons, raspberries and tall pieces of dark chocolate.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 18,
+      "photo": {
+        "file": "photos/cake-18.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a peach cake with berries and daisies"
+      },
+      "description": "A peach cake with berries and daisies on top and around the base.",
+      "tags": ["Fruit", "Flowers"]
+    },
+    {
+      "designNo": 19,
+      "photo": {
+        "file": "photos/cake-19.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a mint and pink cake of two tiers with coloured dots and a star"
+      },
+      "description": "A mint tier and a pink tier with coloured dots, and a star on top.",
+      "tags": ["Children's", "Tiered"]
+    },
+    {
+      "designNo": 20,
+      "photo": {
+        "file": "photos/cake-20.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a lilac cake topped with blueberries"
+      },
+      "description": "A lilac cake with a thick layer of blueberries.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 21,
+      "photo": {
+        "file": "photos/cake-21.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake of three tiers with red and cream roses down one side"
+      },
+      "description": "Three white tiers with red and cream roses running down one side.",
+      "tags": ["Flowers", "Tiered"]
+    },
+    {
+      "designNo": 22,
+      "photo": {
+        "file": "photos/cake-22.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate log with red berries on top"
+      },
+      "description": "A chocolate log with a cream swirl, red berries and a little icing snow.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 23,
+      "photo": {
+        "file": "photos/cake-23.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate and cream layer cake with cherries"
+      },
+      "description": "Layers of chocolate and cream, with a cherry on each swirl.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 24,
+      "photo": {
+        "file": "photos/cake-24.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a cake shaped like the face of a brown bear"
+      },
+      "description": "A friendly brown bear's face with rosy cheeks.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 25,
+      "photo": {
+        "file": "photos/cake-25.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a yellow cake with white icing running down it and lemon slices"
+      },
+      "description": "A yellow cake with white icing running down the sides and slices of lemon.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 26,
+      "photo": {
+        "file": "photos/cake-26.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake of three tiers with strawberries around each one"
+      },
+      "description": "Three white tiers with strawberries around each one.",
+      "tags": ["Fruit", "Tiered"]
+    },
+    {
+      "designNo": 27,
+      "photo": {
+        "file": "photos/cake-27.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a tall white cake with sunflowers and orange slices"
+      },
+      "description": "A tall white cake with sunflowers on top and orange slices around the base.",
+      "tags": ["Fruit", "Flowers"]
     }
   ]
 }

@@ -3,6 +3,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { cakes, cakeShades } from './placeholder-cakes.mjs';
 
 const shared = new URL('../../shared/', import.meta.url);
 const data = JSON.parse(readFileSync(new URL('sample-site.json', shared), 'utf8'));
@@ -119,7 +120,18 @@ async function draw(photo, shape, layout, turn = 0) {
 mkdirSync(new URL('photos/', shared), { recursive: true });
 
 await draw(data.home.photo, 'baked', 'hero');
-await draw(data.gallery[0].photo, 'cake', 'cake');
+const [first, ...rest] = data.gallery;
+await draw(first.photo, 'cake', 'cake');
+for (const { designNo, photo } of rest) {
+  const [width, back, cake] = cakes[designNo];
+  const picture =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="1200">` +
+    `<defs>${cakeShades}</defs><rect width="${width}" height="1200" fill="${back}"/>` +
+    `<g transform="translate(${width / 2} 600)">${cake()}</g></svg>`;
+  await sharp(Buffer.from(picture))
+    .webp({ quality: 82 })
+    .toFile(fileURLToPath(new URL(photo.file, shared)));
+}
 for (const [i, item] of data.menu.entries()) {
   let shape = item.type === 'cake' ? 'cupcake' : item.type;
   if (/tart/i.test(item.nameEn)) shape = 'tart';

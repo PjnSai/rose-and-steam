@@ -1,7 +1,7 @@
 ---
 // A photo as smaller copies, so a small space never gets a large file
 import { sources } from '../data/photo-files.ts';
-import { copyWidths, kinds, type Kind } from '../data/pictures.ts';
+import { copySizes, kinds, type Kind } from '../data/pictures.ts';
 import type { Photo } from '../data/site.ts';
 
 interface Props {
@@ -14,8 +14,8 @@ interface Props {
 }
 
 const { photo, kind, eager = false, first = false } = Astro.props;
-const copies = await sources(__SITE_FOLDER__, photo, copyWidths(kind, photo.width));
-// copyWidths always gives at least one
+const copies = await sources(__SITE_FOLDER__, photo, copySizes(kind, photo));
+// copySizes always gives at least one
 const largest = copies.at(-1) as (typeof copies)[number];
 ---
 
@@ -24,7 +24,7 @@ const largest = copies.at(-1) as (typeof copies)[number];
   srcset={copies.map(({ address, width }) => `${address} ${width}w`).join(', ')}
   sizes={kinds[kind].sizes}
   width={largest.width}
-  height={Math.round((largest.width * photo.height) / photo.width)}
+  height={largest.height}
   alt={photo.alt}
   loading={eager || first ? undefined : 'lazy'}
   fetchpriority={first ? 'high' : undefined}

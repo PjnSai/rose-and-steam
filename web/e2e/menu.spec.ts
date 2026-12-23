@@ -219,7 +219,7 @@ test.describe('without JavaScript', () => {
 test('the menu is in the main menu, marked as the current page', async ({ page }) => {
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: 'Main' });
-  await expect(menu.getByRole('link')).toHaveText(['Home', 'Menu', 'Contact']);
+  await expect(menu.getByRole('link')).toHaveText(['Home', 'Menu', 'Gallery', 'Contact']);
   await menu.getByRole('link', { name: 'Menu' }).click();
 
   await expect(page).toHaveURL('/menu/');

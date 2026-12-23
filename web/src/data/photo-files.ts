@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import sharp from 'sharp';
-import { STORED_PHOTO_BYTES } from '../../limits.ts';
+import { COPY_BYTES_PER_DOT, SMALL_COPY_DOTS, STORED_PHOTO_BYTES } from '../../limits.ts';
+import type { Size } from './pictures.ts';
 import type { Photo } from './site.ts';
 
 const quality = 80;
@@ -55,43 +56,56 @@ export async function photoProblems(site: Photos, folder: string): Promise<strin
 }
 
 /** The name of a smaller copy. It changes when the stored photo does */
-export async function copyName(folder: string, file: string, width: number) {
+export async function copyName(folder: string, file: string, size: Size) {
   const hash = createHash('sha256')
     .update(await readFile(join(folder, file)))
-    .update(String(quality))
+    .update(`${quality} ${size.height}`)
     .digest('hex')
     .slice(0, 8);
-  return `${basename(file, extname(file))}-${width}w-${hash}`;
+  return `${basename(file, extname(file))}-${size.width}w-${hash}`;
 }
 
-/** A WebP copy, no wider than the stored photo and with none of its details */
-export async function makeCopy(folder: string, file: string, width: number) {
-  return sharp(await readFile(join(folder, file)))
-    .resize({ width, withoutEnlargement: true })
-    .webp({ quality })
-    .toBuffer();
+/** A WebP copy, no larger than the stored photo and with none of its details. With
+ * a height, what doesn't fit that shape is cut off evenly, as object-fit does */
+export async function makeCopy(
+  folder: string,
+  file: string,
+  width: number,
+  height?: number,
+): Promise<Buffer> {
+  const picture = sharp(await readFile(join(folder, file))).resize({
+    width,
+    height,
+    withoutEnlargement: true,
+  });
+  // Few photos need a second try: only very busy ones are too heavy
+  for (let at = quality; ; at -= 10) {
+    const { data, info } = await picture
+      .clone()
+      .webp({ quality: at })
+      .toBuffer({ resolveWithObject: true });
+    const dots = info.width * info.height;
+    const most = dots < SMALL_COPY_DOTS ? Infinity : dots * COPY_BYTES_PER_DOT;
+    if (data.length <= most || at <= 10) return data;
+  }
 }
 
 /** Where a photo's copies are, for an <img> */
-export async function sources(folder: string, photo: Photo, widths: number[]) {
+export async function sources(folder: string, photo: Photo, sizes: Size[]) {
   return Promise.all(
-    widths.map(async (width) => ({
-      width,
-      address: `/photos/${await copyName(folder, photo.file, width)}.webp`,
+    sizes.map(async (size) => ({
+      ...size,
+      address: `/photos/${await copyName(folder, photo.file, size)}.webp`,
     })),
   );
 }
 
 /** One of each copy the pages ask for */
-export async function copiesFor(
-  folder: string,
-  used: { photo: Photo; widths: number[] }[],
-) {
-  const copies = new Map<string, { file: string; width: number }>();
-  for (const { photo, widths } of used) {
-    for (const width of widths) {
-      const name = await copyName(folder, photo.file, width);
-      copies.set(name, { file: photo.file, width });
+export async function copiesFor(folder: string, used: { photo: Photo; sizes: Size[] }[]) {
+  const copies = new Map<string, { file: string; size: Size }>();
+  for (const { photo, sizes } of used) {
+    for (const size of sizes) {
+      copies.set(await copyName(folder, photo.file, size), { file: photo.file, size });
     }
   }
   return [...copies].map(([name, copy]) => ({ name, ...copy }));

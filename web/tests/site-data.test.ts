@@ -88,6 +88,11 @@ describe('good data', () => {
       { state: 'back', backOn: '2001-01-01', updatedAt },
     ],
     ['a closed day long past', 'closedDays.0.date', '2001-01-01'],
+    [
+      'a tag that only looks like a cake or a page',
+      'gallery.0.tags',
+      ['Cake toppers', '2 tiers', 'Overall'],
+    ],
     ['a time with an offset', 'publishedAt', '2026-07-01T09:00:00+01:00'],
     [
       'ordinary numbers in text',
@@ -221,6 +226,27 @@ describe('bad data', () => {
       [design, design],
       /\/gallery\/1\/designNo: .*already/,
     ],
+    [
+      'two tags that would share an address',
+      'gallery',
+      [design, { ...design, designNo: 2, tags: ['Birthday'] }],
+      /\/gallery\/1\/tags\/0: .*"Birthday".*"birthday"/,
+    ],
+    [
+      'the same on one cake',
+      'gallery.0.tags',
+      ["Children's", 'Childrens'],
+      /\/gallery\/0\/tags\/1: .*"Childrens".*"Children's"/,
+    ],
+    ["a tag like a page's address", 'gallery.0.tags', ['2'], /\/tags\/0: "2".*address/],
+    [
+      "a tag like a cake's address",
+      'gallery.0.tags',
+      ['Cake 12'],
+      /\/tags\/0: "Cake 12".*address/,
+    ],
+    ['a tag like the whole gallery', 'gallery.0.tags', ['All'], /\/tags\/0: "All"/],
+    ['a tag that makes no address', 'gallery.0.tags', ['生日'], /\/tags\/0: "生日"/],
     // 01632 961000 is outside the fiction block, and no area uses 01632
     [
       'a phone number outside the ranges',
@@ -417,9 +443,25 @@ describe('sample data', () => {
       '2026-12-26',
       '2027-01-01',
     ]);
-    // One sample cake, for home's custom cakes band. The gallery page is step 10b
-    expect(data.gallery.map((design: { designNo: number }) => design.designNo)).toEqual([
-      1,
-    ]);
+    // Enough for three pages of 12
+    expect(data.gallery.map((design: { designNo: number }) => design.designNo)).toEqual(
+      Array.from({ length: 27 }, (_, i) => i + 1),
+    );
+  });
+
+  test('has the agreed gallery groups, one of them over a page long', () => {
+    const cakes: { tags: string[]; description: string; photo: { alt: string } }[] =
+      sample().gallery;
+    const inGroup = (tag: string) => cakes.filter((cake) => cake.tags.includes(tag));
+
+    expect(new Set(cakes.flatMap((cake) => cake.tags))).toEqual(
+      new Set(['Fruit', 'Flowers', 'Chocolate', "Children's", 'Tiered']),
+    );
+    expect(cakes[0]?.tags).toEqual(['Fruit']);
+    expect(inGroup('Fruit').length).toBeGreaterThan(12);
+    for (const { photo } of cakes) expect(photo.alt).toMatch(/^Placeholder drawing of /);
+    // A link is named by its picture, so no two may be the same
+    expect(new Set(cakes.map((cake) => cake.photo.alt)).size).toBe(cakes.length);
+    expect(new Set(cakes.map((cake) => cake.description)).size).toBe(cakes.length);
   });
 });

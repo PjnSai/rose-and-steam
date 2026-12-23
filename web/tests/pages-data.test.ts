@@ -29,6 +29,8 @@ type Built = {
   contactText: string;
   menuText: string;
   font: Buffer;
+  // The HTML at each address, such as "/gallery/2/"
+  pages: Map<string, string>;
   // Every file in the build, as an address
   files: string[];
   bytes: (address: string) => number;
@@ -52,6 +54,18 @@ function measure(dist: string): Pick<Built, 'files' | 'bytes'> {
     ]),
   );
   return { files: [...sizes.keys()], bytes: (address) => sizes.get(address) ?? NaN };
+}
+
+function readPages(dist: string): Map<string, string> {
+  const names = readdirSync(dist, { recursive: true, encoding: 'utf8' });
+  return new Map(
+    names
+      .filter((name) => name.endsWith('index.html'))
+      .map((name) => [
+        `/${name.replaceAll('\\', '/').replace(/index\.html$/, '')}`,
+        readFileSync(join(dist, name), 'utf8'),
+      ]),
+  );
 }
 
 // "photos" may replace the stored photos with others of the same names
@@ -89,6 +103,7 @@ function build(data: unknown, photos?: (folder: string) => void): Built {
       contactText: visibleText(contact),
       menuText: visibleText(menu),
       font: existsSync(font) ? readFileSync(font) : Buffer.alloc(0),
+      pages: readPages(join(folder, 'dist')),
       ...measure(join(folder, 'dist')),
     };
   } finally {
@@ -135,7 +150,12 @@ function changedData() {
   data.home.message = 'Buns baked every morning.';
   data.home.popularItems = ['44', '41', '1'];
   const another = { ...data.menu[0].photo, alt: 'Another cake' };
-  data.gallery.unshift({ designNo: 2, photo: another, description: 'A cake', tags: [] });
+  data.gallery.unshift({
+    designNo: 999,
+    photo: another,
+    description: 'A cake',
+    tags: [],
+  });
   return data;
 }
 
@@ -201,6 +221,8 @@ let changed: Built;
 let bare: Built;
 let restocked: Built;
 let empty: Built;
+let few: Built;
+let alone: Built;
 
 beforeAll(() => {
   original = build(sample());
@@ -215,6 +237,8 @@ beforeAll(() => {
   noMenu.menu = [];
   noMenu.home.popularItems = [];
   empty = build(noMenu);
+  few = build({ ...sample(), gallery: sample().gallery.slice(0, 3) });
+  alone = build({ ...sample(), gallery: sample().gallery.slice(0, 2) });
 }, 300_000);
 
 describe('one source for shop details', () => {
@@ -397,12 +421,15 @@ const stored = (tag: string) =>
   attribute(tag, 'src')?.match(/^\/photos\/(.+)-\d+w-[0-9a-f]{8}\.webp$/)?.[1];
 
 describe('photos follow the data', () => {
-  test('the custom cakes band shows the first gallery cake', () => {
+  test('the custom cakes band shows the first gallery cake, then the next three', () => {
     const alt = (built: Built) =>
       tags(picturesIn(built.home, 'band')).map((tag) => attribute(tag, 'alt'));
+    const cakes = sample().gallery.map((cake: Cake) => cake.photo.alt);
 
-    expect(alt(original)).toEqual([sample().gallery[0].photo.alt]);
-    expect(alt(changed)).toEqual(['Another cake']);
+    expect(alt(original)).toEqual(cakes.slice(0, 4));
+    expect(alt(changed)).toEqual(['Another cake', ...cakes.slice(0, 3)]);
+    expect(alt(few)).toEqual(cakes.slice(0, 3));
+    expect(alt(alone)).toEqual(cakes.slice(0, 2));
   });
 
   test('with no gallery cakes the band has no picture', () => {
@@ -436,7 +463,7 @@ describe('photos follow the data', () => {
   });
 
   test('every picture asked for is in the build, and no stored file is', () => {
-    const asked = [original.home, original.menu]
+    const asked = [...original.pages.values()]
       .flatMap(tags)
       .flatMap((tag) => [
         attribute(tag, 'src') ?? '',
@@ -452,7 +479,7 @@ describe('photos follow the data', () => {
   });
 
   test('each picture says its size and what it shows', () => {
-    for (const tag of [original.home, original.menu].flatMap(tags)) {
+    for (const tag of [...original.pages.values()].flatMap(tags)) {
       for (const name of ['width', 'height', 'alt', 'sizes', 'srcset']) {
         expect(attribute(tag, name), `${name} on ${tag}`).toBeTruthy();
       }
@@ -463,8 +490,8 @@ describe('photos follow the data', () => {
     const [hero, ...rest] = tags(original.home);
     expect(attribute(hero ?? '', 'fetchpriority')).toBe('high');
     expect(attribute(hero ?? '', 'loading')).toBeUndefined();
-    // Four popular items and the cake
-    expect(rest).toHaveLength(5);
+    // Four popular items, the cake and the next three
+    expect(rest).toHaveLength(8);
     for (const tag of rest) expect(attribute(tag, 'loading')).toBe('lazy');
 
     const menu = tags(original.menu);
@@ -473,6 +500,131 @@ describe('photos follow the data', () => {
       ...Array(3).fill(undefined),
       ...Array(35).fill('lazy'),
     ]);
+
+    // One row of the wall on a wide screen, and a cake's own photo
+    const loading = (path: string) =>
+      tags(page(original, path)).map((tag) => attribute(tag, 'loading') ?? 'at once');
+    expect(loading('/gallery/')).toEqual([
+      ...Array(3).fill('at once'),
+      ...Array(9).fill('lazy'),
+    ]);
+    expect(loading('/gallery/cake-2/')).toEqual(['at once']);
+  });
+});
+
+type Cake = { designNo: number; photo: { alt: string }; description: string };
+
+const page = (built: Built, path: string) => {
+  const html = built.pages.get(path);
+  if (html === undefined) throw new Error(`${path} is not built`);
+  return html;
+};
+const inside = (html: string, tag: string) =>
+  html.match(new RegExp(`<${tag}[ >][\\s\\S]*</${tag}>`))?.[0] ?? '';
+const links = (html: string) =>
+  [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((match) => match[1]);
+const cakeLinks = (html: string) =>
+  links(inside(html, 'main')).filter((link) => link?.startsWith('/gallery/cake-'));
+
+describe('the gallery follows the data', () => {
+  test('it has a page for each 12 cakes, each group and each cake, and no others', () => {
+    const built = [...original.pages.keys()].filter((path) =>
+      path.startsWith('/gallery/'),
+    );
+
+    expect(built.sort()).toEqual(
+      [
+        '/gallery/',
+        '/gallery/2/',
+        '/gallery/3/',
+        '/gallery/fruit/',
+        '/gallery/fruit/2/',
+        '/gallery/flowers/',
+        '/gallery/chocolate/',
+        '/gallery/childrens/',
+        '/gallery/tiered/',
+        ...Array.from({ length: 27 }, (_, i) => `/gallery/cake-${i + 1}/`),
+      ].sort(),
+    );
+  });
+
+  test('its pages have the cakes in the order of the data', () => {
+    const cakes = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => `/gallery/cake-${from + i}/`);
+
+    expect(cakeLinks(page(original, '/gallery/'))).toEqual(cakes(1, 12));
+    expect(cakeLinks(page(original, '/gallery/2/'))).toEqual(cakes(13, 24));
+    expect(cakeLinks(page(original, '/gallery/3/'))).toEqual(cakes(25, 27));
+    // Number 999 is first in this one's data
+    expect(cakeLinks(page(changed, '/gallery/'))).toEqual([
+      '/gallery/cake-999/',
+      ...cakes(1, 11),
+    ]);
+  });
+
+  test('previous and next follow the data, not the design numbers', () => {
+    expect(cakeLinks(page(changed, '/gallery/cake-999/'))).toEqual(['/gallery/cake-1/']);
+    expect(cakeLinks(page(changed, '/gallery/cake-1/'))).toEqual([
+      '/gallery/cake-999/',
+      '/gallery/cake-2/',
+    ]);
+    expect(cakeLinks(page(changed, '/gallery/cake-27/'))).toEqual(['/gallery/cake-26/']);
+  });
+
+  test('a cake with no groups offers none', () => {
+    expect(visibleText(page(original, '/gallery/cake-1/'))).toContain('More cakes in');
+    expect(visibleText(page(changed, '/gallery/cake-999/'))).not.toContain(
+      'More cakes in',
+    );
+  });
+
+  test('a cake page describes the cake, without its number or a price', () => {
+    for (const { designNo, description, photo } of sample().gallery as Cake[]) {
+      const html = page(original, `/gallery/cake-${designNo}/`);
+      const text = visibleText(inside(html, 'main'));
+
+      expect(text).toContain(description);
+      expect(tags(html).map((tag) => attribute(tag, 'alt'))).toEqual([photo.alt]);
+      expect(text).not.toMatch(/\d|£/);
+      expect(html.match(/<title>(.*)<\/title>/)?.[1]?.replaceAll('&#39;', "'")).toBe(
+        `${description.replace(/\.$/, '')} | Rose &amp; Steam`,
+      );
+      // The form it needs is iteration 6
+      expect(text).not.toMatch(/\bask\b/i);
+    }
+  });
+
+  test('home links to the gallery only if it has a cake', () => {
+    expect(links(picturesIn(original.home, 'band'))).toEqual([
+      '/gallery/',
+      '/gallery/cake-2/',
+      '/gallery/cake-3/',
+      '/gallery/cake-4/',
+    ]);
+    expect(links(picturesIn(few.home, 'band'))).toEqual([
+      '/gallery/',
+      '/gallery/cake-2/',
+      '/gallery/cake-3/',
+    ]);
+    expect(links(bare.home).filter((link) => link?.startsWith('/gallery'))).toEqual([]);
+    expect(picturesIn(bare.home, 'band')).not.toContain('<ul');
+  });
+
+  test('an empty gallery says so, and shows no groups or page links', () => {
+    const main = inside(page(bare, '/gallery/'), 'main');
+
+    expect(visibleText(main)).toContain('The gallery is being updated.');
+    expect(main).not.toMatch(/<nav|<img|<ul/);
+    expect([...bare.pages.keys()].filter((path) => path.startsWith('/gallery'))).toEqual([
+      '/gallery/',
+    ]);
+  });
+
+  test('two tags that would share an address stop the build', () => {
+    const data = sample();
+    data.gallery[4].tags = ['fruit'];
+
+    expect(() => build(data)).toThrow(/\/gallery\/4\/tags\/0: "fruit".*"Fruit"/);
   });
 });
 
@@ -510,21 +662,85 @@ function chosen(tag: string): string {
 
 // PERF-7 at its hardest: every popular item the data allows, and every photo as
 // heavy as one may be. The browser test sees only the light sample drawings
-test('a phone gets under 1 MB of pictures, even at the heaviest', async () => {
-  const data = sample();
-  data.home.popularItems = ['2', '8', '10', '26', '1', '20', '38', '41'];
-  const wide = await heavy(1600, 900);
-  const other = await heavy(1200, 900);
-  const built = build(data, (folder) => {
-    for (const name of readdirSync(folder)) {
-      writeFileSync(join(folder, name), name === 'home-buns.webp' ? wide : other);
-    }
-  });
+describe('a phone gets under 1 MB of pictures, even at the heaviest', () => {
+  type Sized = { file: string; width: number; height: number };
 
-  for (const html of [built.home, built.menu]) {
-    const asked = new Set(tags(html).map(chosen));
-    const total = [...asked].reduce((sum, address) => sum + built.bytes(address), 0);
-    expect(total).toBeGreaterThan(300_000);
-    expect(total).toBeLessThanOrEqual(1_000_000);
+  // One picture for each size, as noise takes a while to make
+  const made = new Map<string, Buffer>();
+  const popular = ['2', '8', '10', '26', '1', '20', '38', '41'];
+
+  async function heaviest(change: (data: ReturnType<typeof sample>) => void) {
+    const data = sample();
+    data.home.popularItems = popular;
+    change(data);
+    const photos: Sized[] = [data.home, ...data.menu, ...data.gallery].map(
+      (each) => each.photo,
+    );
+    for (const { width, height } of photos) {
+      const size = `${width}x${height}`;
+      if (!made.has(size)) made.set(size, await heavy(width, height));
+    }
+    return build(data, (folder) => {
+      for (const { file, width, height } of photos) {
+        const bytes = made.get(`${width}x${height}`) as Buffer;
+        writeFileSync(join(folder, '..', file), bytes);
+      }
+    });
   }
-}, 120_000);
+  const weight = (built: Built, html: string) =>
+    [...new Set(tags(html).map(chosen))].reduce(
+      (sum, address) => sum + built.bytes(address),
+      0,
+    );
+
+  // The second shape is the most dots a stored photo may have, and the third a
+  // tall one, which a frame shows only part of
+  test.each([
+    ['the sample sizes', undefined],
+    ['1600 x 1600', { width: 1600, height: 1600 }],
+    ['600 x 1600', { width: 600, height: 1600 }],
+  ])(
+    'every page, with photos of %s',
+    async (_, shape) => {
+      const built = await heaviest((data) => {
+        for (const { photo } of [data.home, ...data.menu, ...data.gallery]) {
+          Object.assign(photo, shape);
+        }
+      });
+
+      let walls = 0;
+      for (const [path, html] of built.pages) {
+        expect(weight(built, html), path).toBeLessThanOrEqual(1_000_000);
+        if (tags(html).length === 12) {
+          // Twelve real, heavy pictures were counted
+          expect(weight(built, html), path).toBeGreaterThan(600_000);
+          walls++;
+        }
+      }
+      for (const html of [built.home, built.menu]) {
+        expect(weight(built, html)).toBeGreaterThan(300_000);
+      }
+      // Two full pages of the whole gallery, and one of fruit
+      expect(walls).toBe(3);
+    },
+    180_000,
+  );
+
+  // Fewer cakes are shown larger, so home could be heavier with them
+  test.each([1, 2, 3])(
+    'home with %i gallery cakes',
+    async (cakes) => {
+      const built = await heaviest((data) => {
+        data.gallery = data.gallery.slice(0, cakes);
+        // The rest of the menu isn't on home, and would only slow the build
+        data.menu = data.menu.filter((item: { number: string }) =>
+          popular.includes(item.number),
+        );
+      });
+
+      expect(weight(built, built.home)).toBeGreaterThan(300_000);
+      expect(weight(built, built.home)).toBeLessThanOrEqual(1_000_000);
+    },
+    180_000,
+  );
+});

@@ -15,7 +15,13 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { makeCopy, photoProblems } from '../src/data/photo-files.ts';
-import { bandPhoto, copyWidths, stripPhotos } from '../src/data/pictures.ts';
+import {
+  bandPhoto,
+  copySizes,
+  copyWidths,
+  nextCakes,
+  stripPhotos,
+} from '../src/data/pictures.ts';
 import type { Photo, Site } from '../src/data/site.ts';
 
 const web = resolve(import.meta.dirname, '..');
@@ -73,6 +79,47 @@ describe('which photos are shown', () => {
     expect(bandPhoto(site([], []))).toBeNull();
   });
 
+  test('home shows the next three cakes, or those there are', () => {
+    const cakes = [4, 2, 9, 1, 7].map((designNo) => ({
+      designNo,
+      photo: photo(`cake-${designNo}.webp`),
+      description: 'A cake',
+      tags: [],
+    }));
+    const next = (count: number) =>
+      nextCakes({ ...site([], []), gallery: cakes.slice(0, count) }).map(
+        (cake) => cake.designNo,
+      );
+
+    expect(next(5)).toEqual([2, 9, 1]);
+    expect(next(3)).toEqual([2, 9]);
+    expect(next(2)).toEqual([2]);
+    expect(next(1)).toEqual([]);
+    expect(next(0)).toEqual([]);
+  });
+
+  // Worked out by hand. The wall's frames are 4 wide to 5 tall, the cards' 4 to 3
+  test('a copy is cut to its frame, and never enlarged to fill it', () => {
+    const sizes = (
+      kind: Parameters<typeof copySizes>[0],
+      width: number,
+      height: number,
+    ) =>
+      copySizes(kind, photo('a.webp', width, height)).map(
+        (size) => `${size.width}x${size.height}`,
+      );
+
+    expect(sizes('wall', 1200, 1500)).toEqual(['540x675', '800x1000']);
+    // 900 tall leaves 720 of the width
+    expect(sizes('wall', 1200, 900)).toEqual(['540x675', '720x900']);
+    expect(sizes('wall', 600, 1600)).toEqual(['540x675', '600x750']);
+    // A tall photo can't make a card's copy heavier, and a usual one isn't cut
+    expect(sizes('card', 1200, 1600)).toEqual(['360x270', '540x405']);
+    expect(sizes('card', 1200, 900)).toEqual(['360x270', '540x405']);
+    // A cake's own page shows all of the photo
+    expect(sizes('cake', 400, 1600)).toEqual(['400x1600']);
+  });
+
   test('a small photo is never enlarged', () => {
     expect(copyWidths('hero', 1600)).toEqual([640, 960, 1280, 1600]);
     expect(copyWidths('hero', 800)).toEqual([640, 800]);
@@ -87,6 +134,10 @@ describe('stored photos', () => {
 
   const blank = (width = 400, height = 300) =>
     sharp({ create: { width, height, channels: 3, background: '#c88' } });
+  const part = (background: string, width: number) =>
+    sharp({ create: { width, height: 300, channels: 3, background } })
+      .png()
+      .toBuffer();
   const save = (name: string, bytes: Buffer) =>
     writeFileSync(join(folder, 'photos', name), bytes);
   // Only the photo in the menu, so one fault gives one message
@@ -164,6 +215,59 @@ describe('stored photos', () => {
     expect(copy).toMatchObject({ width: 400, height: 300 });
   });
 
+  test('a copy can be cut to a shape, from the middle', async () => {
+    // Red, then green in the middle half, then blue
+    const stripes = await sharp({
+      create: { width: 400, height: 300, channels: 3, background: '#00f' },
+    })
+      .composite([
+        { input: await part('#f00', 100), left: 0, top: 0 },
+        { input: await part('#0f0', 200), left: 100, top: 0 },
+      ])
+      .png()
+      .toBuffer();
+    save('stripes.png', stripes);
+
+    const copy = await makeCopy(folder, 'photos/stripes.png', 160, 300);
+
+    expect(await sharp(copy).metadata()).toMatchObject({ width: 160, height: 300 });
+    const { channels } = await sharp(copy).stats();
+    const [red, green, blue] = channels.map((channel) => channel.mean);
+    expect(green).toBeGreaterThan(230);
+    expect(red).toBeLessThan(20);
+    expect(blue).toBeLessThan(20);
+  });
+
+  // 0.22 bytes for each dot: 80 KB for one picture on the gallery wall, so that
+  // twelve stay under PERF-7's 1 MB
+  test('a copy that would be too heavy is squeezed until it is not', async () => {
+    const noise = await sharp({
+      create: {
+        width: 1000,
+        height: 1250,
+        channels: 3,
+        background: '#888',
+        noise: { type: 'gaussian', mean: 128, sigma: 90 },
+      },
+    })
+      .png()
+      .toBuffer();
+    save('noise.png', noise);
+    save('plain.png', await blank(1000, 1250).png().toBuffer());
+
+    const copy = await makeCopy(folder, 'photos/noise.png', 540, 675);
+    expect(copy.length).toBeLessThanOrEqual(80_190);
+    expect(copy.length).toBeGreaterThan(40_000);
+    // An ordinary one is left as it was
+    const plain = await sharp(join(folder, 'photos', 'plain.png'))
+      .resize({ width: 540, height: 675 })
+      .webp({ quality: 80 })
+      .toBuffer();
+    expect((await makeCopy(folder, 'photos/plain.png', 540, 675)).equals(plain)).toBe(
+      true,
+    );
+  });
+
   test('a missing photo stops the build', () => {
     const data = sample();
     data.home.photo = photo('gone.webp');
@@ -197,13 +301,37 @@ describe('the sample photos', () => {
     );
   };
 
-  test('there is one for home, each menu item and one gallery cake', () => {
+  test('there is one for home, each menu item and each gallery cake', () => {
     const data = sample();
 
     expect(data.home.photo).not.toBeNull();
     expect(data.menu.filter((item) => !item.photo)).toEqual([]);
-    expect(data.gallery).toHaveLength(1);
-    expect(named()).toHaveLength(37);
+    expect(data.gallery).toHaveLength(27);
+    expect(named()).toHaveLength(63);
+  });
+
+  test('no two gallery cakes look the same', async () => {
+    // Shrunk to 8 x 10 dots of colour, so only a real difference counts
+    const seen = await Promise.all(
+      sample().gallery.map(async ({ designNo, photo: { file } }) => ({
+        designNo,
+        dots: await sharp(join(shared, file))
+          .resize(8, 10)
+          .removeAlpha()
+          .raw()
+          .toBuffer(),
+      })),
+    );
+    for (const [i, one] of seen.entries()) {
+      for (const other of seen.slice(i + 1)) {
+        const apart =
+          one.dots.reduce(
+            (sum, dot, at) => sum + Math.abs(dot - (other.dots[at] ?? 0)),
+            0,
+          ) / one.dots.length;
+        expect(apart, `cakes ${one.designNo} and ${other.designNo}`).toBeGreaterThan(8);
+      }
+    }
   });
 
   test('every one passes the checks', async () => {

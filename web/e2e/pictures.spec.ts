@@ -42,8 +42,9 @@ test('every picture loads, as a smaller copy', async ({ page }) => {
       seen++;
     }
   }
-  // Six on home, and three and 35 on the menu
-  expect(seen).toBe(44);
+  // Nine on home, three and 35 on the menu, 27 on the whole gallery's pages, 39 on
+  // its groups' (15, 7, 6, 5 and 6), and one for each of the 27 cakes
+  expect(seen).toBe(9 + 38 + 27 + 39 + 27);
 });
 
 test.describe('on a phone', () => {
@@ -68,6 +69,7 @@ test.describe('on a phone', () => {
       const total = sizes.reduce((sum, size) => sum + size, 0);
       expect(total, path).toBeLessThanOrEqual(1_000_000);
       if (path === '/menu/') expect(sizes.length).toBeGreaterThanOrEqual(35);
+      if (path === '/gallery/') expect(sizes).toHaveLength(12);
     }
   });
 
@@ -93,7 +95,7 @@ const places = (page: Page) =>
   );
 
 // PERF-5, as far as pictures go. The lab test itself comes in step 12
-for (const path of ['/', '/menu/']) {
+for (const path of ['/', '/menu/', '/gallery/', '/gallery/cake-1/']) {
   test(`nothing on ${path} moves when its pictures arrive`, async ({ page }) => {
     for (const size of [phone, { width: 1280, height: 800 }]) {
       await page.setViewportSize(size);

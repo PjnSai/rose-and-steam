@@ -5,6 +5,7 @@ import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
 import regular from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
 import medium from '@fontsource/poppins/files/poppins-latin-500-normal.woff2?url';
+import { site } from '../data/load.ts';
 import '../styles/global.css';
 
 interface Props {
@@ -19,6 +20,8 @@ const { title, fullWidth = false } = Astro.props;
 const mainMenu = [
   { href: '/', name: 'Home' },
   { href: '/menu/', name: 'Menu' },
+  // Nothing links to a gallery with no cakes
+  ...(site.gallery.length ? [{ href: '/gallery/', name: 'Gallery' }] : []),
   { href: '/contact/', name: 'Contact' },
 ];
 const footerMenu = [
@@ -26,7 +29,12 @@ const footerMenu = [
   { href: '/privacy/', name: 'Privacy' },
   { href: '/accessibility/', name: 'Accessibility' },
 ];
-const current = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
+// "true" is for a page further inside, such as one cake of the gallery
+const current = (href: string) => {
+  const { pathname } = Astro.url;
+  if (pathname === href) return 'page';
+  return href !== '/' && pathname.startsWith(href) ? 'true' : undefined;
+};
 ---
 
 <!doctype html>
