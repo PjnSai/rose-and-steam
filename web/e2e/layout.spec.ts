@@ -1,6 +1,6 @@
 // What every page shares: the menu, footer and demo notice, and how they behave
 // on a small screen, with large text and with reduced motion.
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { accessibilityFailures, builtPages, missingAddress, test } from './site';
 
 // Written out here, not read from the pages
@@ -244,16 +244,183 @@ test('every page works with text at 200%', async ({ page }) => {
   }
 });
 
-test('the first Tab press offers a way past the menu', async ({ page }) => {
-  await page.goto('/allergens/');
-  await page.keyboard.press('Tab');
+// Where everything but the skip link is on the page, however far it is scrolled
+const places = (page: Page) =>
+  page.locator('body, body *:not([href="#main"])').evaluateAll((all) =>
+    all.map((element) => {
+      // Such as a script tag, which would seem to move as the page scrolls
+      if (!element.getClientRects().length) return 'not drawn';
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return [x + scrollX, y + scrollY, width, height].map(Math.round).join(' ');
+    }),
+  );
 
-  const skip = page.getByRole('link', { name: 'Skip to content' });
-  await expect(skip).toBeFocused();
-  await expect(skip).toBeInViewport({ ratio: 1 });
-  expect((await skip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('main')).toBeFocused();
+test('the first Tab press offers a way past the menu', async ({ page }) => {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send('Page.enable');
+
+  for (const [width, textSize] of [
+    [1280, 16],
+    [1280, 32],
+    [320, 16],
+    [320, 32],
+  ] as const) {
+    const label = `${width} px, ${textSize} px text`;
+    await page.setViewportSize({ width, height: 568 });
+    await browser.send('Page.setFontSizes', { fontSizes: { standard: textSize } });
+    await page.goto('/allergens/');
+    await page.evaluate(() => document.fonts.ready);
+    const before = await places(page);
+    await page.keyboard.press('Tab');
+
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip, label).toBeFocused();
+    await expect(skip, label).toBeInViewport({ ratio: 1 });
+    expect((await skip.boundingBox())?.height, label).toBeGreaterThanOrEqual(44);
+    // Over the page, and moves nothing on it
+    expect(await places(page), label).toEqual(before);
+    await expect(skip, label).toHaveCSS('color', 'rgb(17, 17, 17)');
+    await expect(skip, label).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    const seen = await skip.evaluate((element) => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      const { outlineOffset, outlineWidth } = getComputedStyle(element);
+      const outside = Math.max(0, parseFloat(outlineOffset) + parseFloat(outlineWidth));
+      const across = [left + 1, (left + right) / 2, right - 1];
+      const down = [top + 1, (top + bottom) / 2, bottom - 1];
+      return {
+        nothingOnTop: across.every((x) =>
+          down.every((y) => document.elementFromPoint(x, y) === element),
+        ),
+        outlineOnScreen:
+          left >= outside && top >= outside && right + outside <= innerWidth,
+        textFits: element.scrollWidth <= element.clientWidth,
+      };
+    });
+    expect(seen, label).toEqual({
+      nothingOnTop: true,
+      outlineOnScreen: true,
+      textFits: true,
+    });
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main'), label).toBeFocused();
+  }
+});
+
+const look = (control: Locator) =>
+  control.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      hovered: element.matches(':hover'),
+      color: style.color,
+      background: style.backgroundColor,
+      line: style.textDecorationLine,
+      thickness: style.textDecorationThickness,
+      shadow: style.boxShadow,
+      outline: `${style.outlineStyle} ${style.outlineWidth}`,
+    };
+  });
+
+async function mouseTargets(page: Page, path: string, which: string) {
+  await page.goto(path);
+  await page
+    .locator('details')
+    .evaluateAll((all) => all.forEach((section) => section.setAttribute('open', '')));
+  await page.evaluate(() => document.fonts.ready);
+  const targets = await page.locator(which).all();
+  expect(targets.length, path).toBeGreaterThan(0);
+  return targets;
+}
+
+test('a mouse over any link or button shows it, and nothing moves', async ({ page }) => {
+  // Between them these have every kind of link and button. The menu and footer are
+  // the same on each, so they are tried once
+  const inMain = 'main :is(a, button, summary)';
+  for (const [path, which] of [
+    ['/', `header a, footer a, ${inMain}`],
+    ['/menu/', inMain],
+    ['/gallery/2/', inMain],
+    ['/gallery/cake-5/', inMain],
+    ['/contact/', inMain],
+  ] as const) {
+    const targets = await mouseTargets(page, path, which);
+    const still = await places(page);
+
+    for (const target of targets) {
+      const { what, kind } = await target.evaluate((element) => ({
+        what: element.outerHTML.slice(0, 80),
+        kind: element.querySelector('img')
+          ? 'photo'
+          : element.matches('.button')
+            ? 'main button'
+            : element.tagName,
+      }));
+      const label = `${path}: ${what}`;
+      const before = await look(target);
+      expect(before.hovered, label).toBe(false);
+      await target.hover();
+      const after = await look(target);
+      expect(after.hovered, label).toBe(true);
+
+      if (kind === 'main button') {
+        // The other way round, so the contrast is the same
+        expect(before, label).toMatchObject({
+          color: 'rgb(255, 255, 255)',
+          background: 'rgb(0, 0, 0)',
+        });
+        expect(after, label).toMatchObject({
+          color: 'rgb(0, 0, 0)',
+          background: 'rgb(255, 255, 255)',
+        });
+        expect(after.shadow, label).toContain('inset');
+      } else {
+        expect([after.color, after.background], label).toEqual([
+          before.color,
+          before.background,
+        ]);
+      }
+      if (kind === 'photo') {
+        expect(before.outline, label).toMatch(/^none/);
+        expect(after.outline, label).toMatch(/^solid [23]px$/);
+      }
+      if (kind === 'A' || kind === 'SUMMARY') {
+        expect(after.line, label).toBe('underline');
+        // "auto" is about 1 px at this size
+        if (before.line === 'underline') expect(before.thickness, label).toBe('auto');
+        expect(parseFloat(after.thickness), label).toBeGreaterThanOrEqual(2);
+      }
+      if (kind === 'BUTTON') {
+        expect(before.shadow, label).toBe('none');
+        expect(after.shadow, label).toContain('inset');
+      }
+      expect(await places(page), label).toEqual(still);
+      // Back to the notice, which is not a link
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.mouse.move(0, 0);
+    }
+  }
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+  test('nothing looks as if a mouse were over it', async ({ page }) => {
+    // One of each kind
+    for (const [path, which] of [
+      ['/', '.name, [aria-current], .button, .next li:first-child a'],
+      ['/menu/', 'summary, [data-type=""], [data-type="cake"].option'],
+      ['/gallery/2/', '.wall li:first-child a, a[rel="next"]'],
+    ] as const) {
+      const targets = await mouseTargets(page, path, which);
+      expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+      for (const target of targets) {
+        const before = await look(target);
+        await target.hover();
+        expect(await look(target), path).toEqual({ ...before, hovered: true });
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.mouse.move(0, 0);
+      }
+    }
+  });
 });
 
 // The menu's filters in page order, typed out so that a missing one is noticed

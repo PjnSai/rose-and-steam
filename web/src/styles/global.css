@@ -112,9 +112,17 @@ main:focus {
   white-space: nowrap;
 }
 
-.skip {
-  display: block;
+/* Over the page, so that nothing moves. Its outline is inside, as there is no
+   room for one at the corner of the screen */
+.skip:focus {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
   padding: 0.625rem 28px;
+  background: var(--white);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .notice {
@@ -184,7 +192,7 @@ nav a {
 
 nav a[aria-current] {
   color: var(--pink);
-  text-decoration: underline;
+  text-decoration-line: underline;
   text-underline-offset: 0.3em;
 }
 
@@ -509,9 +517,11 @@ h2 .chinese {
   background: var(--steam-blue);
 }
 
+/* A link to a part of the menu stops with some room above its heading */
 .menu-part h2 {
   margin: 0 0 1rem;
   font-size: 1.75rem;
+  scroll-margin-top: 1.5rem;
 }
 
 .menu-part h2 .chinese {
@@ -672,6 +682,52 @@ h2 .chinese {
   border: 3px solid var(--white);
 }
 
+/* What a mouse is over. A touch screen would leave it on after a tap. Nothing
+   here takes up room, so nothing moves */
+@media (hover: hover) {
+  a:hover,
+  .filters summary:hover {
+    text-decoration: underline 0.125rem;
+  }
+
+  .button:hover {
+    background: var(--white);
+    color: var(--black);
+    box-shadow: inset 0 0 0 2px var(--black);
+  }
+
+  .option:hover {
+    border-color: var(--black);
+    box-shadow: inset 0 0 0 2px var(--black);
+  }
+
+  /* Still black, so it can't be taken for one that isn't pressed */
+  .option[aria-pressed='true']:hover {
+    box-shadow:
+      inset 0 0 0 2px var(--black),
+      inset 0 0 0 4px var(--white);
+  }
+
+  /* The same frames as for the keyboard */
+  .next a:hover {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .wall a:hover {
+    position: relative;
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+
+  .wall a:hover::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 3px solid var(--white);
+  }
+}
+
 .page-links {
   padding-top: 1.5rem;
 }
@@ -683,7 +739,7 @@ h2 .chinese {
 /* Among other words, so underlined like any link in the text */
 .page-links a[rel],
 .cake nav a {
-  text-decoration: underline;
+  text-decoration-line: underline;
 }
 
 /* One cake: all of its photo, then its words, beside it on a wide screen */

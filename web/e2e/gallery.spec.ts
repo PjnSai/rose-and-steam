@@ -253,6 +253,19 @@ test('the focus outline shows on a photo, even at the edge of the screen', async
     parseFloat(getComputedStyle(element).outlineOffset),
   );
   expect(offset).toBeLessThan(0);
+
+  // A mouse shows the same frame, without the focus
+  const frame = () =>
+    link.evaluate((element) => {
+      const own = getComputedStyle(element);
+      const inner = getComputedStyle(element, '::after');
+      return [own.outline, own.outlineOffset, inner.content, inner.border, inner.inset];
+    });
+  const focused = await frame();
+  await link.blur();
+  expect(await frame()).not.toEqual(focused);
+  await link.hover();
+  expect(await frame()).toEqual(focused);
 });
 
 test('a cake page has one large photo, with its words beside it or below', async ({

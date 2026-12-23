@@ -167,14 +167,23 @@ test('popular items are two across on a wide screen, and stack on a phone', asyn
 test('each part of the popular items links to the rest of it on the menu', async ({
   page,
 }) => {
-  for (const { name, link, to } of parts) {
-    await page.goto('/');
-    const rest = part(page, name).getByRole('link', { name: link });
-    expect((await rest.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    await rest.click();
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const { name, link, to } of parts) {
+      await page.goto('/');
+      const rest = part(page, name).getByRole('link', { name: link });
+      expect((await rest.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await rest.click();
 
-    await expect(page).toHaveURL(to);
-    await expect(page.getByRole('heading', { level: 2, name })).toBeInViewport();
+      await expect(page).toHaveURL(to);
+      const heading = page.getByRole('heading', { level: 2, name });
+      await expect(heading).toBeInViewport();
+      await page.evaluate(() => document.fonts.ready);
+      // Near the top, with at least 1rem above it
+      const top = (await heading.boundingBox())?.y;
+      expect(top, `${name}, ${width} px`).toBeGreaterThanOrEqual(16);
+      expect(top, `${name}, ${width} px`).toBeLessThanOrEqual(64);
+    }
   }
 });
 
