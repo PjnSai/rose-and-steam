@@ -17,6 +17,7 @@ export type Photo = { file: string; width: number; height: number; alt: string }
 
 // Only the parts the pages read so far. The schema holds the whole shape
 export type Site = {
+  publishedAt: string;
   contact: {
     phone: string;
     mobile: string;

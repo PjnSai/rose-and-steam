@@ -1,7 +1,7 @@
 ---
 // Where the shop is and when it is open. Home and contact both use this, so
 // they can't disagree.
-import { clock } from '../data/format.ts';
+import { openingHours } from '../data/format.ts';
 import { site } from '../data/load.ts';
 
 const { address, phone, mobile } = site.contact;
@@ -9,23 +9,7 @@ const phones = [
   ['Telephone', phone],
   ['Mobile', mobile],
 ] as const;
-// Listed here, as a data file may give the days in any order
-const week = [
-  ['monday', 'Monday'],
-  ['tuesday', 'Tuesday'],
-  ['wednesday', 'Wednesday'],
-  ['thursday', 'Thursday'],
-  ['friday', 'Friday'],
-  ['saturday', 'Saturday'],
-  ['sunday', 'Sunday'],
-] as const;
-const hours = week.map(([key, day]) => {
-  const times = site.hours[key];
-  return {
-    day,
-    open: times ? `${clock(times.opens)} to ${clock(times.closes)}` : 'Closed',
-  };
-});
+const hours = openingHours(site.hours);
 ---
 
 <div class="width part visit">

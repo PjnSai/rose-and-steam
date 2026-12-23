@@ -9,6 +9,19 @@ export const menuSections = [
   { type: 'cake', title: 'Cakes', titleZh: undefined },
 ] as const;
 
+/** The parts that have something in them, with their items in the data's order. The
+ * menu page and its PDF both show these */
+export const menuParts = (menu: Site['menu']) =>
+  menuSections
+    .map((section) => ({
+      ...section,
+      items: menu.filter((item) => item.type === section.type),
+    }))
+    .filter((section) => section.items.length);
+
+/** The PDF's name in the build. astro.config.mjs deletes an old one by it */
+export const MENU_PDF = 'rose-and-steam-menu.pdf';
+
 // The 14 the data may name, in the order the schema lists them
 export const allergenNames: readonly string[] =
   schema.$defs.menuItem.properties.allergens.items.enum;

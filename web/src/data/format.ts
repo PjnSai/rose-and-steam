@@ -1,5 +1,5 @@
 // How times, money, stock and allergens are written on the site
-import type { Stock } from './site.ts';
+import type { Site, Stock } from './site.ts';
 
 /** "09:30" is written 9:30am */
 export function clock(time: string): string {
@@ -75,13 +75,48 @@ const inLondon = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
+const partsInLondon = (moment: string): Record<string, string> =>
+  Object.fromEntries(
+    inLondon.formatToParts(new Date(moment)).map(({ type, value }) => [type, value]),
+  );
+
 /** A moment as the date and time in the UK: 1 Jul 2026, 12:30am */
 export function updatedLabel(updatedAt: string): string {
-  const part = Object.fromEntries(
-    inLondon.formatToParts(new Date(updatedAt)).map(({ type, value }) => [type, value]),
-  );
+  const part = partsInLondon(updatedAt);
   const month = months[Number(part.month) - 1]?.slice(0, 3);
   return `${Number(part.day)} ${month} ${part.year}, ${clock(`${part.hour}:${part.minute}`)}`;
+}
+
+/** The day in the UK when the data was published: 1 July 2026 */
+export function publishedLabel(publishedAt: string): string {
+  const part = partsInLondon(publishedAt);
+  return `${Number(part.day)} ${months[Number(part.month) - 1]} ${part.year}`;
+}
+
+// Listed here, as a data file may give the days in any order
+const week = [
+  ['monday', 'Monday'],
+  ['tuesday', 'Tuesday'],
+  ['wednesday', 'Wednesday'],
+  ['thursday', 'Thursday'],
+  ['friday', 'Friday'],
+  ['saturday', 'Saturday'],
+  ['sunday', 'Sunday'],
+] as const;
+
+export const openingHours = (hours: Site['hours']): { day: string; open: string }[] =>
+  week.map(([key, day]) => {
+    const times = hours[key];
+    return {
+      day,
+      open: times ? `${clock(times.opens)} to ${clock(times.closes)}` : 'Closed',
+    };
+  });
+
+/** Rounded up, so a download is never larger than it says */
+export function fileSize(bytes: number): string {
+  const kilobytes = Math.ceil(bytes / 1000);
+  return kilobytes < 1000 ? `${kilobytes} KB` : `${Math.ceil(kilobytes / 100) / 10} MB`;
 }
 
 /** An allergen list that hasn't been entered is "not known", never "none" */

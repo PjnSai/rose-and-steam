@@ -6,8 +6,10 @@ import { describe, expect, test } from 'vitest';
 import {
   allergenText,
   clock,
+  fileSize,
   pounds,
   priceOf,
+  publishedLabel,
   stockLabel,
   updatedLabel,
 } from '../src/data/format.ts';
@@ -82,6 +84,31 @@ describe('stock', () => {
     ['2026-12-31T23:59:00-05:00', '1 Jan 2027, 4:59am'],
   ])('%s was updated at %s in the UK', (time, written) => {
     expect(updatedLabel(time)).toBe(written);
+  });
+});
+
+describe('the menu PDF', () => {
+  // The day in the UK, which is an hour ahead of UTC in summer
+  test.each([
+    ['2026-12-22T09:00:00Z', '22 December 2026'],
+    ['2026-06-30T23:30:00Z', '1 July 2026'],
+    ['2026-12-31T23:59:59Z', '31 December 2026'],
+    ['2026-12-31T23:59:00-05:00', '1 January 2027'],
+  ])('%s was published on %s', (time, written) => {
+    expect(publishedLabel(time)).toBe(written);
+  });
+
+  // Rounded up, so a download is never larger than it says
+  test.each([
+    [1, '1 KB'],
+    [85_000, '85 KB'],
+    [85_001, '86 KB'],
+    [999_000, '999 KB'],
+    [999_001, '1 MB'],
+    [1_000_001, '1.1 MB'],
+    [2_340_000, '2.4 MB'],
+  ])('%i bytes is %s', (bytes, written) => {
+    expect(fileSize(bytes)).toBe(written);
   });
 });
 
