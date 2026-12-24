@@ -11,6 +11,8 @@
     "types": "astro check --minimumFailingSeverity warning",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "test:speed": "playwright test -c playwright.speed.config.ts --project=each-kind",
+    "test:speed:all": "playwright test -c playwright.speed.config.ts --project=every-page",
     "serve": "node e2e/serve.mjs"
   },
   "devDependencies": {
@@ -20,6 +22,7 @@
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
+    "lighthouse": "13.8.0",
     "pdfjs-dist": "6.5.438",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",

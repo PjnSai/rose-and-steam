@@ -94,7 +94,7 @@ const places = (page: Page) =>
     }),
   );
 
-// PERF-5, as far as pictures go. The lab test itself comes in step 12
+// PERF-5, as far as pictures go. The lab test is in speed/
 for (const path of ['/', '/menu/', '/gallery/', '/gallery/cake-1/']) {
   test(`nothing on ${path} moves when its pictures arrive`, async ({ page }) => {
     for (const size of [phone, { width: 1280, height: 800 }]) {
@@ -125,7 +125,7 @@ for (const path of ['/', '/menu/', '/gallery/', '/gallery/cake-1/']) {
 }
 
 // PERF-5 on the lab test's phone and a smaller one, with a slow connection. The
-// Lighthouse run itself comes in step 12
+// Lighthouse run itself is in speed/
 for (const size of [
   { width: 412, height: 823 },
   { width: 375, height: 700 },

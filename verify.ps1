@@ -6,17 +6,24 @@ $env:ASTRO_TELEMETRY_DISABLED = '1'
 $root = $PSScriptRoot
 $web = Join-Path $root 'web'
 $failed = @()
+$times = @()
 
 function Invoke-Check([string]$name, [scriptblock]$check) {
   Write-Host "`n== $name"
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  $why = $null
   try {
     $global:LASTEXITCODE = 0
     & $check
     if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
-    Write-Host "passed: $name"
   }
-  catch {
-    Write-Host "FAILED: $name ($_)"
+  catch { $why = "$_" }
+  $seconds = [int]$watch.Elapsed.TotalSeconds
+  # So that CI shows where the time goes
+  $script:times += "{0,5} s  {1}" -f $seconds, $name
+  if ($null -eq $why) { Write-Host "passed: $name ($seconds s)" }
+  else {
+    Write-Host "FAILED: $name ($why) ($seconds s)"
     $script:failed += $name
   }
 }
@@ -81,6 +88,8 @@ try {
   Invoke-Check 'Build' { npm run --silent build }
   # Builds again and starts its own server. A missing browser is a failure.
   Invoke-Check 'Browser checks' { npm run --silent test:browser }
+  # Only after the browser checks have ended, which would slow the pages being timed
+  Invoke-Check 'Speed checks' { npm run --silent test:speed }
   Invoke-Check 'Dependency audit' { npm audit --audit-level=low }
 }
 finally { Pop-Location }
@@ -93,6 +102,9 @@ try {
   Invoke-Check 'Private and secret files' { Find-ForbiddenFiles }
 }
 finally { Pop-Location }
+
+Write-Host "`nSeconds taken:"
+$times | ForEach-Object { Write-Host $_ }
 
 if ($failed) {
   Write-Host "`nFailed: $($failed -join ', ')"
