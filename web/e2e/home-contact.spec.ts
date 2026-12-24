@@ -369,3 +369,29 @@ test('nothing on home or contact stands empty', async ({ page }) => {
     );
   }
 });
+
+// Windows high contrast replaces the colours, so a black box would vanish
+test('in high contrast, "See the menu" keeps a box around it', async ({ page }) => {
+  await page.goto('/');
+  const button = main(page).getByRole('link', { name: 'See the menu' });
+  const edge = () =>
+    button.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        line: style.borderTopStyle,
+        width: parseFloat(style.borderTopWidth),
+        colour: style.borderTopColor,
+        words: style.color,
+      };
+    });
+  // In normal colours there is no border, as before
+  expect((await edge()).line).toBe('none');
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  const forced = await edge();
+
+  expect(forced.line).toBe('solid');
+  expect(forced.width).toBeGreaterThanOrEqual(2);
+  // The same system colour as the words, so it shows on any high contrast theme
+  expect(forced.colour).toBe(forced.words);
+});

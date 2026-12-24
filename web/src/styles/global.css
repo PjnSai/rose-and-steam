@@ -271,6 +271,14 @@ nav a[aria-current] {
   text-decoration: none;
 }
 
+/* High contrast swaps the colours, so the black box would vanish. A border shows
+   there, and takes the colour of the words */
+@media (forced-colors: active) {
+  .button {
+    border: 2px solid;
+  }
+}
+
 /* A section of home, contact or the menu */
 .part {
   padding-top: 3rem;
