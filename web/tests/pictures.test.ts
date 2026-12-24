@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { makeCopy, photoProblems } from '../src/data/photo-files.ts';
@@ -154,6 +155,29 @@ describe('stored photos', () => {
     return Buffer.concat([jpeg, Buffer.alloc(bytes - jpeg.length)]);
   };
 
+  // Adds a part to a PNG, straight after its header, which is always 33 bytes
+  const pngWith = async (kind: string, value: Buffer) => {
+    const png = await blank().png().toBuffer();
+    const body = Buffer.concat([Buffer.from(kind), value]);
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(value.length);
+    const check = Buffer.alloc(4);
+    check.writeUInt32BE(crc32(body));
+    return Buffer.concat([png.subarray(0, 33), length, body, check, png.subarray(33)]);
+  };
+  // Adds a comment to a JPEG, just before the picture itself
+  const jpegWith = async (note: string) => {
+    const jpeg = await blank().jpeg().toBuffer();
+    const at = jpeg.indexOf(Buffer.from([0xff, 0xda]));
+    const mark = Buffer.from([0xff, 0xfe, 0, note.length + 2]);
+    return Buffer.concat([
+      jpeg.subarray(0, at),
+      mark,
+      Buffer.from(note),
+      jpeg.subarray(at),
+    ]);
+  };
+
   beforeAll(async () => {
     folder = mkdtempSync(join(tmpdir(), 'photos-'));
     mkdirSync(join(folder, 'photos'));
@@ -167,6 +191,20 @@ describe('stored photos', () => {
         .withExif({ IFD0: { Make: 'A phone' } })
         .jpeg()
         .toBuffer(),
+    );
+    const note = 'Taken outside the shop';
+    save('note.jpg', await jpegWith(note));
+    save('note.png', await pngWith('tEXt', Buffer.from(`Comment\0${note}`)));
+    save(
+      'packed-note.png',
+      await pngWith(
+        'zTXt',
+        Buffer.concat([Buffer.from('Comment\0\0'), deflateSync(Buffer.from(note))]),
+      ),
+    );
+    save(
+      'unicode-note.png',
+      await pngWith('iTXt', Buffer.from(`Comment\0\0\0\0\0${note}`)),
     );
     save('at-limit.jpg', await jpegOf(400_000));
     save('over-limit.jpg', await jpegOf(400_001));
@@ -191,6 +229,10 @@ describe('stored photos', () => {
       /good\.webp: is 400 x 300, but the data says 800 x 600/,
     ],
     ['one with camera details', photo('camera.jpg'), /camera\.jpg: carries/],
+    ['a JPEG with a written note', photo('note.jpg'), /note\.jpg: carries/],
+    ['a PNG with one', photo('note.png'), /note\.png: carries/],
+    ['a PNG with a compressed one', photo('packed-note.png'), /note\.png: carries/],
+    ['a PNG with one in any language', photo('unicode-note.png'), /note\.png: carries/],
     ['one over 400 KB', photo('over-limit.jpg'), /over-limit\.jpg: .*400 KB/],
   ])('refuses %s', async (_, bad, message) => {
     expect(await problems(bad)).toMatch(message);

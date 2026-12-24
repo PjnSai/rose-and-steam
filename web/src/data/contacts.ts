@@ -16,10 +16,17 @@ const reserved = [
   /^03069990\d{3}$/, // UK-wide
 ];
 
-// Anything shaped like a UK phone number or postcode inside a sentence
+// Anything shaped like a UK phone number or postcode inside a sentence. Any kind of
+// dash, a minus sign or a slash may stand between the digits
 const phoneInText =
-  /(?<!\d)(?:(?:\+|00)[\s().-]*44[\s().-]*(?:0[\s().-]*)?|0)(?:\d[\s().-]*){8,9}\d(?!\d)/g;
+  /(?<!\d)(?:(?:\+|00)[\s().\p{Pd}−/]*44[\s().\p{Pd}−/]*(?:0[\s().\p{Pd}−/]*)?|0)(?:\d[\s().\p{Pd}−/]*){8,9}\d(?!\d)/gu;
 const postcodeInText = /\b[a-z]{1,2}\d[a-z\d]?\s*\d[abd-hjlnp-uw-z]{2}\b/gi;
+
+// Hidden characters, such as a zero-width space, that could split a number unseen
+const hidden = /\p{Default_Ignorable_Code_Point}/gu;
+
+// Two of these in a row would look like a phone number
+const slashDate = /(?<!\d)\d{1,2}\/\d{1,2}\/(?:19|20)\d{2}(?!\d)/g;
 
 const isReserved = (digits: string) => reserved.some((range) => range.test(digits));
 
@@ -34,13 +41,15 @@ const badPostcode = (path: string, postcode: string) =>
 
 function inText(path: string, value: string): string[] {
   // Turns full-width digits into ordinary ones
-  const text = value.normalize('NFKC');
-  const phones = (text.match(phoneInText) ?? []).filter((found) => {
-    const digits = found.replace(/\D/g, '');
-    return !isReserved(
-      /^(\+|00)/.test(found) ? digits.replace(/^(00)?440?/, '0') : digits,
-    );
-  });
+  const text = value.normalize('NFKC').replace(hidden, '');
+  const phones = (text.replace(slashDate, 'date').match(phoneInText) ?? []).filter(
+    (found) => {
+      const digits = found.replace(/\D/g, '');
+      return !isReserved(
+        /^(\+|00)/.test(found) ? digits.replace(/^(00)?440?/, '0') : digits,
+      );
+    },
+  );
   const postcodes = (text.match(postcodeInText) ?? []).filter(
     (found) => !isInvented(found),
   );

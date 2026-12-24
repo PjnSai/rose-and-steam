@@ -100,6 +100,8 @@ describe('good data', () => {
       '2 for £11.00 until 2026-12-31, 11:00 to 19:00',
     ],
     ['a fiction number in text', 'banner', 'Call 01632 960999 or +44 (0)7700 900000'],
+    ['one with en dashes', 'banner', 'Call 01632\u2013960\u2013999'],
+    ['dates with slashes', 'banner', 'Closed 01/01/2027 - 03/01/2027'],
   ])('%s passes', (_, path, value) => {
     expect(problems(withValue(path, value))).toBe('');
   });
@@ -291,6 +293,18 @@ describe('bad data', () => {
       '０１６３２ ９６１０００',
       /\/banner: .*Ofcom/,
     ],
+    ['one with en dashes', 'banner', '01632\u2013961\u2013000', /\/banner: .*Ofcom/],
+    [
+      'one with non-breaking hyphens',
+      'banner',
+      '01632\u2011961\u2011000',
+      /\/banner: .*Ofcom/,
+    ],
+    ['one with minus signs', 'banner', '01632\u2212961\u2212000', /\/banner: .*Ofcom/],
+    ['one with slashes', 'banner', '01632/961/000', /\/banner: .*Ofcom/],
+    ['one after a date', 'banner', '01/01/2027 01632/961/000', /\/banner: .*Ofcom/],
+    ['one with hidden spaces', 'banner', '01632\u200B961\u2060000', /\/banner: .*Ofcom/],
+    ['a postcode with a hidden space', 'banner', 'At XX1\u200B1XX', /\/banner: .*ZZ/],
     [
       'such a postcode in text',
       'contact.deliveryMessage',

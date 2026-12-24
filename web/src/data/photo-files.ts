@@ -18,6 +18,20 @@ type Named = { photo: Photo | null };
 // Only the parts that name photos
 type Photos = { home: Named; menu: Named[]; gallery: Named[] };
 
+/** Whether a JPEG has a comment, which sharp doesn't report. A JPEG is a list of parts,
+ * each with its kind and length, up to the picture itself */
+function hasJpegComment(bytes: Buffer): boolean {
+  let at = 2;
+  while (at + 4 <= bytes.length && bytes[at] === 0xff) {
+    const kind = bytes[at + 1];
+    if (kind === 0xfe) return true;
+    if (kind === 0xda) return false;
+    // A part may be padded with extra 0xff before its kind
+    at += kind === 0xff ? 1 : 2 + bytes.readUInt16BE(at + 2);
+  }
+  return false;
+}
+
 async function problem(folder: string, photo: Photo): Promise<string | undefined> {
   let bytes: Buffer;
   try {
@@ -39,8 +53,9 @@ async function problem(folder: string, photo: Photo): Promise<string | undefined
   }
   // The stored files are public in the repository, so nothing about where or how
   // one was taken may stay in it
-  if (about.exif || about.xmp || about.iptc) {
-    return 'carries camera or location details. Remove them first';
+  const note = about.comments?.length || (expected === 'jpeg' && hasJpegComment(bytes));
+  if (about.exif || about.xmp || about.iptc || note) {
+    return 'carries camera or location details, or a written note. Remove them first';
   }
 }
 
