@@ -1,0 +1,95 @@
+---
+// The whole-weight files say which characters each font file covers, so a visitor
+// only downloads the ones a page uses
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/500.css';
+import regular from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
+import medium from '@fontsource/poppins/files/poppins-latin-500-normal.woff2?url';
+import { site } from '../data/load.ts';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  // For pages whose parts run the full width and set their own margins
+  fullWidth?: boolean;
+}
+
+const { title, fullWidth = false } = Astro.props;
+
+// A new page goes in one of these lists. A test fails if it is in neither.
+const mainMenu = [
+  { href: '/', name: 'Home' },
+  { href: '/menu/', name: 'Menu' },
+  // Nothing links to a gallery with no cakes
+  ...(site.gallery.length ? [{ href: '/gallery/', name: 'Gallery' }] : []),
+  { href: '/contact/', name: 'Contact' },
+];
+const footerMenu = [
+  { href: '/allergens/', name: 'Allergens' },
+  { href: '/privacy/', name: 'Privacy' },
+  { href: '/accessibility/', name: 'Accessibility' },
+];
+// "true" is for a page further inside, such as one cake of the gallery
+const current = (href: string) => {
+  const { pathname } = Astro.url;
+  if (pathname === href) return 'page';
+  return href !== '/' && pathname.startsWith(href) ? 'true' : undefined;
+};
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | Rose & Steam` : 'Rose & Steam'}</title>
+    {/* Asked for early, so text doesn't re-wrap after it is first drawn */}
+    {[regular, medium].map((font) => (
+      <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    ))}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <p class="notice">
+        <span class="width">
+          Portfolio demo. This bakery is made up. Nothing can be ordered.
+        </span>
+      </p>
+      <div class="width bar">
+        <a class="name" href="/">
+          Rose &amp; Steam
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {mainMenu.map(({ href, name }) => (
+              <li>
+                <a href={href} aria-current={current(href)}>
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main class={fullWidth ? 'full' : 'width'} id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer>
+      <nav class="width" aria-label="Footer">
+        <ul>
+          {footerMenu.map(({ href, name }) => (
+            <li>
+              <a href={href} aria-current={current(href)}>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </footer>
+  </body>
+</html>

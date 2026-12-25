@@ -1,0 +1,66 @@
+---
+// One cake. The design number is in the address only: these are examples, not
+// products
+import type { GetStaticPaths } from 'astro';
+import Photo from '../../components/Photo.astro';
+import {
+  cakeAddress,
+  moreGroups,
+  neighbours,
+  wallAddress,
+  type Cake,
+} from '../../data/gallery.ts';
+import { site } from '../../data/load.ts';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = (() =>
+  site.gallery.map((cake) => ({
+    params: { number: String(cake.designNo) },
+    props: { cake },
+  }))) satisfies GetStaticPaths;
+
+const { cake } = Astro.props as { cake: Cake };
+const { previous, next } = neighbours(site.gallery, cake);
+const groups = moreGroups(site.gallery, cake);
+---
+
+<Base title={cake.description.replace(/\.$/, '')}>
+  <div class="cake">
+    <Photo photo={cake.photo} kind="cake" first />
+    <div>
+      <h1>{cake.description}</h1>
+      {(previous || next) && (
+        <nav aria-label="Cakes">
+          <ul>
+            {previous && (
+              <li>
+                <a href={cakeAddress(previous.designNo)} rel="prev">
+                  Previous cake
+                </a>
+              </li>
+            )}
+            {next && (
+              <li>
+                <a href={cakeAddress(next.designNo)} rel="next">
+                  Next cake
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )}
+      {groups.length > 0 && (
+        <nav aria-labelledby="more">
+          <h2 id="more">More cakes in</h2>
+          <ul>
+            {groups.map((group) => (
+              <li>
+                <a href={wallAddress(group)}>{group.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
+  </div>
+</Base>

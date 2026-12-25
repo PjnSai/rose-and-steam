@@ -1,0 +1,46 @@
+{
+  "name": "rose-and-steam-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --max-warnings 0 .",
+    "types": "astro check --minimumFailingSeverity warning",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "test:speed": "playwright test -c playwright.speed.config.ts --project=each-kind",
+    "test:speed:all": "playwright test -c playwright.speed.config.ts --project=every-page",
+    "serve": "node e2e/serve.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "lighthouse": "13.8.0",
+    "pdfjs-dist": "6.5.438",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "@fontsource/lxgw-wenkai-tc": "5.3.2",
+    "@fontsource/poppins": "5.3.1",
+    "ajv": "8.20.0",
+    "astro": "7.5.1",
+    "subset-font": "2.10.0"
+  },
+  "overrides": {
+    "css-select": "7.0.0",
+    "css-what": "8.1.0"
+  }
+}

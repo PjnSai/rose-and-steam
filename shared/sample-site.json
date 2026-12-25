@@ -1,0 +1,1120 @@
+{
+  "schemaVersion": 1,
+  "releaseId": 0,
+  "publishedAt": "2026-12-22T09:00:00Z",
+  "contact": {
+    "phone": "01632 960123",
+    "mobile": "07700 900123",
+    "address": {
+      "lines": ["12 Lantern Row"],
+      "town": "Exampleton",
+      "postcode": "ZZ1 1ZZ"
+    },
+    "deliveryMessage": "We don't deliver. Please collect from the shop."
+  },
+  "hours": {
+    "monday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "tuesday": {
+      "opens": "11:00",
+      "closes": "18:00"
+    },
+    "wednesday": null,
+    "thursday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "friday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "saturday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    },
+    "sunday": {
+      "opens": "11:00",
+      "closes": "19:00"
+    }
+  },
+  "closedDays": [
+    {
+      "date": "2026-12-25",
+      "reason": "Christmas Day"
+    },
+    {
+      "date": "2026-12-26",
+      "reason": "Boxing Day"
+    },
+    {
+      "date": "2027-01-01",
+      "reason": "New Year's Day"
+    }
+  ],
+  "banner": null,
+  "home": {
+    "message": "Baked buns, steamed buns and cakes.",
+    "photo": {
+      "file": "photos/home-buns.webp",
+      "width": 1600,
+      "height": 900,
+      "alt": "Placeholder drawing of baked buns, steamed buns and an egg tart"
+    },
+    "steps": [
+      {
+        "title": "Choose your cake",
+        "text": "Pick a size, a flavour and decorations."
+      },
+      {
+        "title": "Send it to us",
+        "text": "Tell us the date you would like it."
+      },
+      {
+        "title": "We reply",
+        "text": "We agree the price and design by email or phone."
+      }
+    ],
+    "popularItems": ["8", "10", "27", "32"]
+  },
+  "menu": [
+    {
+      "number": "1",
+      "type": "baked",
+      "nameEn": "Sausage Cheese Bun",
+      "nameZh": "芝士腸餐包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-1.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "2",
+      "type": "baked",
+      "nameEn": "Roast Pork Bun",
+      "nameZh": "叉燒餐包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-2.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "2A",
+      "type": "baked",
+      "nameEn": "Mini Roast Pork Crispy Top Bun",
+      "nameZh": "迷你菠蘿叉燒包",
+      "pack": "Pack of 5",
+      "pricePence": 550,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "low",
+        "count": 3,
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-2a.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "3",
+      "type": "baked",
+      "nameEn": "Double Sausage Bun",
+      "nameZh": "腸仔餐包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-3.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "4",
+      "type": "baked",
+      "nameEn": "Curry Chicken Bun",
+      "nameZh": "咖喱雞包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "mustard"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-4.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "5",
+      "type": "baked",
+      "nameEn": "Coconut Bun",
+      "nameZh": "椰絲餐包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-5.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "6",
+      "type": "baked",
+      "nameEn": "Red Bean Paste Bun",
+      "nameZh": "豆沙包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-6.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "7",
+      "type": "baked",
+      "nameEn": "Coconut Cream Bun",
+      "nameZh": "奶油椰絲包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-7.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "8",
+      "type": "baked",
+      "nameEn": "Crispy Top Bun",
+      "nameZh": "菠蘿包",
+      "pack": "Pack of 2",
+      "pricePence": 350,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-8.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "9",
+      "type": "baked",
+      "nameEn": "Cocktail Bun",
+      "nameZh": "雞尾包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-9.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "10",
+      "type": "baked",
+      "nameEn": "Egg Tart",
+      "nameZh": "蛋撻",
+      "pack": "Box of 4",
+      "pricePence": 520,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-10.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of egg tarts"
+      }
+    },
+    {
+      "number": "11",
+      "type": "baked",
+      "nameEn": "Sweet Heart Cake",
+      "nameZh": "老婆餅",
+      "pack": "Box of 4",
+      "pricePence": 420,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "sesame"],
+      "stock": {
+        "state": "out",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-11.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "12",
+      "type": "baked",
+      "nameEn": "Smile Puff (lotus seed paste)",
+      "nameZh": "笑口酥",
+      "pack": "Box of 4",
+      "pricePence": 420,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-12.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "13",
+      "type": "baked",
+      "nameEn": "Barbecue Pork Puffs",
+      "nameZh": "叉燒酥",
+      "pack": "Box of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-13.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "14",
+      "type": "baked",
+      "nameEn": "Curry Chicken Puff",
+      "nameZh": "咖喱雞酥",
+      "pack": "Box of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "mustard"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-14.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "15",
+      "type": "baked",
+      "nameEn": "Mini Custard Crispy Top Bun",
+      "nameZh": "迷你菠蘿奶王包",
+      "pack": "Pack of 5",
+      "pricePence": 480,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-15.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "16",
+      "type": "baked",
+      "nameEn": "Mini Custard Bun",
+      "nameZh": "迷你奶王包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-16.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "17",
+      "type": "baked",
+      "nameEn": "You Tiao",
+      "nameZh": "油條",
+      "pack": "Each",
+      "pricePence": 220,
+      "pricePer": "item",
+      "allergens": null,
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-17.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "18",
+      "type": "baked",
+      "nameEn": "Meat Floss Bread Roll",
+      "nameZh": "香蔥肉鬆麵包卷",
+      "pack": "Pack of 2",
+      "pricePence": 550,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-18.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of baked buns"
+      }
+    },
+    {
+      "number": "20",
+      "type": "steamed",
+      "nameEn": "Large Steamed Bun (pork, fungus, mushroom, egg, Chinese sausage)",
+      "nameZh": "大包",
+      "pack": "Pack of 2",
+      "pricePence": 400,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-20.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "21",
+      "type": "steamed",
+      "nameEn": "Steamed Pork with Chinese Mushroom Bun",
+      "nameZh": "豬肉木耳冬菇蒸包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-21.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "22",
+      "type": "steamed",
+      "nameEn": "Steamed Vegetarian Bun (fungus, Chinese mushroom, vermicelli, carrot, onion)",
+      "nameZh": "素菜包",
+      "pack": "Pack of 4",
+      "pricePence": 460,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "back",
+        "backOn": "2026-12-28",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-22.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "23",
+      "type": "steamed",
+      "nameEn": "Steamed Special Bun (prawn, pork, vegetables)",
+      "nameZh": "菜肉包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "crustaceans", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-23.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "24",
+      "type": "steamed",
+      "nameEn": "Steamed Chicken Bun",
+      "nameZh": "雞肉包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-24.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "25",
+      "type": "steamed",
+      "nameEn": "Black Sesame Bun",
+      "nameZh": "黑芝麻包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-25.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "26",
+      "type": "steamed",
+      "nameEn": "Steamed Roast Pork Bun",
+      "nameZh": "叉燒蒸包",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": ["gluten", "sesame", "soya"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-26.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "27",
+      "type": "steamed",
+      "nameEn": "Steamed Chinese Sausage Bun",
+      "nameZh": "臘腸蒸包",
+      "pack": "Pack of 2",
+      "pricePence": 360,
+      "pricePer": "pack",
+      "allergens": null,
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-27.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "28",
+      "type": "steamed",
+      "nameEn": "Plain Steamed Bun",
+      "nameZh": "饅頭",
+      "pack": "Pack of 6",
+      "pricePence": 300,
+      "pricePer": "pack",
+      "allergens": ["gluten"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-28.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "29",
+      "type": "steamed",
+      "nameEn": "Steamed Custard Bun",
+      "nameZh": "奶黃蒸包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-29.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "30",
+      "type": "steamed",
+      "nameEn": "Steamed Red Bean Paste Bun",
+      "nameZh": "豆沙蒸包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-30.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "31",
+      "type": "steamed",
+      "nameEn": "Steamed Lotus Seed Paste Bun",
+      "nameZh": "蓮蓉蒸包",
+      "pack": "Pack of 5",
+      "pricePence": 450,
+      "pricePer": "pack",
+      "allergens": ["gluten"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-31.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "32",
+      "type": "steamed",
+      "nameEn": "Steamed Glutinous Rice Roll",
+      "nameZh": "糯米卷",
+      "pack": "Pack of 4",
+      "pricePence": 500,
+      "pricePer": "pack",
+      "allergens": null,
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-32.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of steamed buns"
+      }
+    },
+    {
+      "number": "38",
+      "type": "cake",
+      "nameEn": "Soft Sponge Cake",
+      "nameZh": "紙杯蛋糕",
+      "pack": "Pack of 2",
+      "pricePence": 280,
+      "pricePer": "pack",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-38.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of small cakes"
+      }
+    },
+    {
+      "number": "41",
+      "type": "cake",
+      "nameEn": "Cup Cake",
+      "nameZh": "奶油紙杯蛋糕",
+      "pack": "Box of 6",
+      "pricePence": 230,
+      "pricePer": "item",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-41.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of small cakes"
+      }
+    },
+    {
+      "number": "44",
+      "type": "cake",
+      "nameEn": "Swiss Roll",
+      "nameZh": "瑞士卷",
+      "pack": "Each",
+      "variants": [
+        {
+          "nameEn": "Vanilla",
+          "nameZh": "原味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Mango",
+          "nameZh": "芒果味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Coffee",
+          "nameZh": "咖啡味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Strawberry",
+          "nameZh": "草莓味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Pandan",
+          "nameZh": "香蘭葉味",
+          "pricePence": 700
+        },
+        {
+          "nameEn": "Chestnut",
+          "nameZh": "栗子味",
+          "pricePence": 800
+        },
+        {
+          "nameEn": "Durian",
+          "nameZh": "榴蓮味",
+          "pricePence": 1000
+        }
+      ],
+      "pricePer": "item",
+      "allergens": ["gluten", "eggs", "milk"],
+      "stock": {
+        "state": "in",
+        "updatedAt": "2026-12-22T09:00:00Z"
+      },
+      "photo": {
+        "file": "photos/item-44.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of a Swiss roll"
+      }
+    }
+  ],
+  "gallery": [
+    {
+      "designNo": 1,
+      "photo": {
+        "file": "photos/cake-1.webp",
+        "width": 1200,
+        "height": 900,
+        "alt": "Placeholder drawing of a white cake topped with berries"
+      },
+      "description": "A round white cake with berries on top.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 2,
+      "photo": {
+        "file": "photos/cake-2.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pink cake topped with deep pink roses"
+      },
+      "description": "A round pink cake crowned with roses, with a white piped edge.",
+      "tags": ["Flowers"]
+    },
+    {
+      "designNo": 3,
+      "photo": {
+        "file": "photos/cake-3.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate cake with white icing running down it and round chocolates on top"
+      },
+      "description": "A chocolate cake with white icing running down the sides and round chocolates on top.",
+      "tags": ["Chocolate"]
+    },
+    {
+      "designNo": 4,
+      "photo": {
+        "file": "photos/cake-4.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a sky blue cake with a rainbow and white clouds"
+      },
+      "description": "A sky blue cake with a rainbow on top and little clouds around it.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 5,
+      "photo": {
+        "file": "photos/cake-5.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake of two tiers with pale pink roses"
+      },
+      "description": "Two white tiers with pale pink roses on each one.",
+      "tags": ["Flowers", "Tiered"]
+    },
+    {
+      "designNo": 6,
+      "photo": {
+        "file": "photos/cake-6.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pale pink cake covered in strawberries"
+      },
+      "description": "A wide, pale pink cake with whole strawberries all over the top.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 7,
+      "photo": {
+        "file": "photos/cake-7.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a tall cream cake with dark chocolate running down it and strawberries on top"
+      },
+      "description": "A tall cream cake with dark chocolate running down the sides and strawberries on top.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 8,
+      "photo": {
+        "file": "photos/cake-8.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a yellow cake with colourful stars"
+      },
+      "description": "A yellow cake with stars around the sides and three more standing on top.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 9,
+      "photo": {
+        "file": "photos/cake-9.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a cream cake piled with mango pieces"
+      },
+      "description": "A cream cake piled with pieces of mango.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 10,
+      "photo": {
+        "file": "photos/cake-10.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a square green cake with white daisies"
+      },
+      "description": "A square, pale green cake scattered with daisies.",
+      "tags": ["Flowers"]
+    },
+    {
+      "designNo": 11,
+      "photo": {
+        "file": "photos/cake-11.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a dark chocolate cake of two tiers with gold balls"
+      },
+      "description": "Two dark chocolate tiers with gold icing and gold balls.",
+      "tags": ["Chocolate", "Tiered"]
+    },
+    {
+      "designNo": 12,
+      "photo": {
+        "file": "photos/cake-12.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a long white cake covered in kiwi, orange and strawberries"
+      },
+      "description": "A long white cake covered in kiwi, orange slices and strawberries, for a bigger party.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 13,
+      "photo": {
+        "file": "photos/cake-13.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pale lilac cake of two tiers with mixed berries"
+      },
+      "description": "Two pale lilac tiers with mixed berries on top and between them.",
+      "tags": ["Fruit", "Tiered"]
+    },
+    {
+      "designNo": 14,
+      "photo": {
+        "file": "photos/cake-14.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake with three balloons and coloured sprinkles"
+      },
+      "description": "A white cake with coloured sprinkles and three balloons.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 15,
+      "photo": {
+        "file": "photos/cake-15.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pink heart-shaped cake edged with roses"
+      },
+      "description": "A pink heart edged with roses, with daisies in the middle.",
+      "tags": ["Flowers"]
+    },
+    {
+      "designNo": 16,
+      "photo": {
+        "file": "photos/cake-16.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a pale green cake with kiwi and lemon slices"
+      },
+      "description": "A pale green cake with slices of kiwi and lemon.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 17,
+      "photo": {
+        "file": "photos/cake-17.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate cake with macarons, raspberries and chocolate shards"
+      },
+      "description": "A chocolate cake with macarons, raspberries and tall pieces of dark chocolate.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 18,
+      "photo": {
+        "file": "photos/cake-18.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a peach cake with berries and daisies"
+      },
+      "description": "A peach cake with berries and daisies on top and around the base.",
+      "tags": ["Fruit", "Flowers"]
+    },
+    {
+      "designNo": 19,
+      "photo": {
+        "file": "photos/cake-19.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a mint and pink cake of two tiers with coloured dots and a star"
+      },
+      "description": "A mint tier and a pink tier with coloured dots, and a star on top.",
+      "tags": ["Children's", "Tiered"]
+    },
+    {
+      "designNo": 20,
+      "photo": {
+        "file": "photos/cake-20.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a lilac cake topped with blueberries"
+      },
+      "description": "A lilac cake with a thick layer of blueberries.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 21,
+      "photo": {
+        "file": "photos/cake-21.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake of three tiers with red and cream roses down one side"
+      },
+      "description": "Three white tiers with red and cream roses running down one side.",
+      "tags": ["Flowers", "Tiered"]
+    },
+    {
+      "designNo": 22,
+      "photo": {
+        "file": "photos/cake-22.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate log with red berries on top"
+      },
+      "description": "A chocolate log with a cream swirl, red berries and a little icing snow.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 23,
+      "photo": {
+        "file": "photos/cake-23.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a chocolate and cream layer cake with cherries"
+      },
+      "description": "Layers of chocolate and cream, with a cherry on each swirl.",
+      "tags": ["Fruit", "Chocolate"]
+    },
+    {
+      "designNo": 24,
+      "photo": {
+        "file": "photos/cake-24.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a cake shaped like the face of a brown bear"
+      },
+      "description": "A friendly brown bear's face with rosy cheeks.",
+      "tags": ["Children's"]
+    },
+    {
+      "designNo": 25,
+      "photo": {
+        "file": "photos/cake-25.webp",
+        "width": 1200,
+        "height": 1200,
+        "alt": "Placeholder drawing of a yellow cake with white icing running down it and lemon slices"
+      },
+      "description": "A yellow cake with white icing running down the sides and slices of lemon.",
+      "tags": ["Fruit"]
+    },
+    {
+      "designNo": 26,
+      "photo": {
+        "file": "photos/cake-26.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a white cake of three tiers with strawberries around each one"
+      },
+      "description": "Three white tiers with strawberries around each one.",
+      "tags": ["Fruit", "Tiered"]
+    },
+    {
+      "designNo": 27,
+      "photo": {
+        "file": "photos/cake-27.webp",
+        "width": 960,
+        "height": 1200,
+        "alt": "Placeholder drawing of a tall white cake with sunflowers and orange slices"
+      },
+      "description": "A tall white cake with sunflowers on top and orange slices around the base.",
+      "tags": ["Fruit", "Flowers"]
+    }
+  ]
+}

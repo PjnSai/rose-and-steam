@@ -1,0 +1,18 @@
+---
+import Visit from '../components/Visit.astro';
+import { site } from '../data/load.ts';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Contact us" fullWidth>
+  <div class="banner">
+    <div class="width hero">
+      <div class="message">
+        <h1>Contact us</h1>
+        <p>{site.contact.deliveryMessage}</p>
+      </div>
+    </div>
+  </div>
+
+  <Visit />
+</Base>

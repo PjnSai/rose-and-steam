@@ -1,0 +1,78 @@
+---
+import ItemRow from '../components/ItemRow.astro';
+import MenuFilters from '../components/MenuFilters.astro';
+import Photo from '../components/Photo.astro';
+import { fileSize } from '../data/format.ts';
+import { site } from '../data/load.ts';
+import { MENU_PDF, menuParts } from '../data/menu.ts';
+import { stripPhotos } from '../data/pictures.ts';
+import Base from '../layouts/Base.astro';
+import { menuPdf } from '../print/menu-pdf.ts';
+
+const sections = menuParts(site.menu);
+const pdf = await menuPdf();
+const strip = stripPhotos(site);
+// Baked buns on the left of the board, everything else on the right
+const columns = [
+  sections.filter((section) => section.type === 'baked'),
+  sections.filter((section) => section.type !== 'baked'),
+].filter((column) => column.length);
+---
+
+<Base title="Menu" fullWidth>
+  <div class="width menu-top">
+    <h1>Menu</h1>
+    <p>
+      If you have an allergy, <a href="/contact/">ask us before you order</a>.
+    </p>
+    <p>
+      Allergens shown here are examples made up for the demo.{' '}
+      <a href="/allergens/">About allergens</a>
+    </p>
+    {pdf && (
+      <a class="tap" href={`/${MENU_PDF}`} download>
+        Download menu (PDF), {fileSize(pdf.length)}
+      </a>
+    )}
+  </div>
+
+  {strip.length > 0 && (
+    <div class="width strip">
+      {strip.map((photo) => (
+        <Photo photo={photo} kind="strip" eager />
+      ))}
+    </div>
+  )}
+
+  {sections.length > 0 && <MenuFilters parts={sections} total={site.menu.length} />}
+
+  <div class="board">
+    {columns.map((column) => (
+      <div class="column">
+        {column.map(({ type, title, titleZh, items }) => (
+          <section
+            class:list={['menu-part', { steamed: type === 'steamed' }]}
+            aria-labelledby={type}
+            data-type={type}
+          >
+            <h2 id={type}>
+              {title}{' '}
+              {titleZh && (
+                <span class="chinese" lang="zh-Hant">
+                  {titleZh}
+                </span>
+              )}
+            </h2>
+            <ul class="price-list">
+              {items.map((item) => (
+                <ItemRow item={item} full />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    ))}
+  </div>
+
+  {sections.length === 0 && <p class="width">The menu is being updated.</p>}
+</Base>

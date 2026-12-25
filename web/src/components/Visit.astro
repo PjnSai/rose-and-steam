@@ -1,0 +1,48 @@
+---
+// Where the shop is and when it is open. Home and contact both use this, so
+// they can't disagree.
+import { openingHours } from '../data/format.ts';
+import { site } from '../data/load.ts';
+
+const { address, phone, mobile } = site.contact;
+const phones = [
+  ['Telephone', phone],
+  ['Mobile', mobile],
+] as const;
+const hours = openingHours(site.hours);
+---
+
+<div class="width part visit">
+  <section aria-labelledby="visit">
+    <h2 id="visit">Visit us</h2>
+    <address>
+      {address.lines.map((line) => (
+        <>
+          {line}
+          <br />
+        </>
+      ))}
+      {address.town}
+      <br />
+      {address.postcode}
+    </address>
+    <ul class="phones">
+      {phones.map(([name, number]) => (
+        <li>
+          {name} <a href={`tel:${number.replaceAll(' ', '')}`}>{number}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section aria-labelledby="hours">
+    <h2 id="hours">Opening hours</h2>
+    <dl class="hours">
+      {hours.map(({ day, open }) => (
+        <div>
+          <dt>{day}</dt>
+          <dd>{open}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</div>

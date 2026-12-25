@@ -1,0 +1,99 @@
+---
+// The menu laid out for paper. Not a page: only menu-pdf.ts uses it, to print from.
+import {
+  allergenText,
+  openingHours,
+  pounds,
+  priceOf,
+  publishedLabel,
+} from '../data/format.ts';
+import { menuParts } from '../data/menu.ts';
+import type { Site } from '../data/site.ts';
+
+interface Props {
+  site: Site;
+  css: string;
+}
+
+const { site, css } = Astro.props;
+const { address, phone, mobile } = site.contact;
+// Stock is left out, as it changes and a saved PDF would soon be wrong
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rose &amp; Steam menu</title>
+    <style is:inline set:html={css}></style>
+  </head>
+  <body>
+    <h1>Rose &amp; Steam menu</h1>
+    <p>Published {publishedLabel(site.publishedAt)}</p>
+    <div class="notices">
+      <p>Portfolio demo. This bakery is made up. Nothing can be ordered.</p>
+      <p>
+        <strong>If you have an allergy, ask us before you order.</strong>
+      </p>
+      <p>Allergens shown here are examples made up for the demo.</p>
+    </div>
+
+    <div class="visit">
+      <section>
+        <h2>Visit us</h2>
+        <address>
+          {[...address.lines, address.town, address.postcode].map((line) => (
+            <div>{line}</div>
+          ))}
+        </address>
+        <p>Telephone {phone}</p>
+        <p>Mobile {mobile}</p>
+      </section>
+      <section>
+        <h2>Opening hours</h2>
+        <dl>
+          {openingHours(site.hours).map(({ day, open }) => (
+            <div>
+              <dt>{day}</dt>
+              <dd>{open}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+
+    {menuParts(site.menu).map(({ title, titleZh, items }) => (
+      <section>
+        <h2 class="part">
+          {title} {titleZh && <span lang="zh-Hant">{titleZh}</span>}
+        </h2>
+        <ul class="items">
+          {items.map((item) => (
+            <li>
+              <span class="number">{item.number}</span>
+              <div class="names">
+                <span class="english">{item.nameEn}</span>{' '}
+                <span lang="zh-Hant">{item.nameZh}</span>
+              </div>
+              <span class="pack">{item.pack}</span>
+              <span class="price">{priceOf(item)}</span>
+              {item.variants && (
+                <ul class="variants">
+                  {item.variants.map((variant) => (
+                    <li>
+                      <span>
+                        {variant.nameEn} <span lang="zh-Hant">{variant.nameZh}</span>
+                      </span>
+                      <span>{pounds(variant.pricePence)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p class="allergens">Allergens: {allergenText(item.allergens)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </body>
+</html>

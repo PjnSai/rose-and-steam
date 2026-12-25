@@ -1,0 +1,122 @@
+/* The printed menu. Black on white only, so it reads the same on any printer */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #000;
+  font:
+    400 10.5pt/1.45 Poppins,
+    'Poppins more',
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+:lang(zh-Hant) {
+  /* Moves to the next line whole, as a name split over two can't be searched for */
+  display: inline-block;
+  font-family: 'LXGW WenKai TC', sans-serif;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 1.3;
+}
+
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1 {
+  font-weight: 400;
+  font-size: 24pt;
+  line-height: 1.2;
+}
+
+h2 {
+  font-weight: 500;
+  font-size: 12pt;
+}
+
+strong,
+.english,
+.number,
+.price {
+  font-weight: 500;
+}
+
+address {
+  font-style: normal;
+}
+
+.notices {
+  margin-top: 4mm;
+  padding: 2.5mm 4mm;
+  border: 1pt solid #000;
+}
+
+.visit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10mm;
+  margin-top: 5mm;
+}
+
+.visit dl div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.part {
+  margin-top: 8mm;
+  padding-bottom: 1.5mm;
+  border-bottom: 1pt solid #000;
+  font-weight: 400;
+  font-size: 17pt;
+  /* Never the last thing on a page */
+  break-after: avoid;
+}
+
+.items > li {
+  display: grid;
+  grid-template-columns: 12mm minmax(0, 1fr) minmax(0, 28mm) minmax(0, 28mm);
+  align-items: baseline;
+  column-gap: 3mm;
+  padding-block: 1.8mm;
+  border-bottom: 0.5pt solid #000;
+  break-inside: avoid;
+}
+
+.price {
+  text-align: right;
+}
+
+.variants,
+.allergens {
+  grid-column: 2 / -1;
+}
+
+.variants li {
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+  break-inside: avoid;
+}
+
+.variants li > :last-child {
+  flex: none;
+}

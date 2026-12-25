@@ -1,0 +1,976 @@
+/* Sizes of text are in rem, so they follow the visitor's own text size setting */
+:root {
+  --white: #fff;
+  --ink: #111;
+  --black: #000;
+  --pink: #d6006c;
+  --deep-pink: #a80054;
+  --steam-blue: #e3f2f9;
+  --line: #ddd;
+  --control-edge: #767676;
+  /* Numbers, Chinese names and stock. Pink is for white only */
+  --accent: var(--pink);
+}
+
+/* Holds only the characters in use, and is made at each build by
+   src/pages/fonts/chinese.woff2.ts */
+@font-face {
+  font-family: 'LXGW WenKai TC';
+  font-display: swap;
+  src: url('/fonts/chinese.woff2') format('woff2');
+}
+
+:lang(zh-Hant) {
+  font-family: 'LXGW WenKai TC', sans-serif;
+}
+
+/* Pages fade softly, except for anyone who has asked for less movement */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Rows and boxes set their own display, which would otherwise undo "hidden" */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: Poppins, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1,
+h2 {
+  font-weight: 400;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+/* Keeps lines to 65 characters. "ch" is the width of a 0, which is wider than
+   the average letter, so the number here is lower. */
+p {
+  max-width: 48ch;
+}
+
+a {
+  color: inherit;
+}
+
+/* Each picture says its width and height, so its room is kept before it arrives.
+   The sizes the layout gives are also in data/pictures.ts */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Focused by the skip link only, so a box around the whole page would not help */
+main:focus {
+  outline: none;
+}
+
+.width {
+  display: block;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Over the page, so that nothing moves. Its outline is inside, as there is no
+   room for one at the corner of the screen */
+.skip:focus {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0.625rem 28px;
+  background: var(--white);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.notice {
+  max-width: none;
+  margin: 0;
+  padding-block: 0.5rem;
+  background: var(--steam-blue);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 2rem;
+  padding-block: 0.5rem;
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+main {
+  padding-block: 1rem 3rem;
+}
+
+main.full {
+  padding-top: 0;
+}
+
+/* Staff type this text, so a long word must wrap even where a box would
+   otherwise stretch to hold it */
+main.full,
+main.full :is(h1, h2) {
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 0.5rem;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  color: var(--pink);
+  text-decoration-line: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* The pale blue band at the top of contact */
+.banner {
+  background: var(--steam-blue);
+}
+
+/* The message, then room for a photo: below it on a phone, beside it on a
+   wider screen */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding-block: 2.5rem;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.message > * {
+  margin: 0;
+}
+
+.banner h1,
+.shop h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+}
+
+.banner p,
+.shop p {
+  font-size: 1.125rem;
+}
+
+/* Home opens with one large photo. The message has its own white panel, so no
+   text is ever on the photo */
+.shop img {
+  width: 100%;
+  height: clamp(14rem, 34vw, 28rem);
+  object-fit: cover;
+}
+
+.shop .message {
+  position: relative;
+  padding-block: 1.5rem;
+  background: var(--white);
+}
+
+.shop.plain {
+  background: var(--steam-blue);
+}
+
+.shop.plain .message {
+  background: none;
+  padding-block: 2.5rem;
+}
+
+.announcement {
+  font-weight: 500;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 2.125rem;
+  background: var(--black);
+  color: var(--white);
+  text-decoration: none;
+}
+
+/* High contrast swaps the colours, so the black box would vanish. A border shows
+   there, and takes the colour of the words */
+@media (forced-colors: active) {
+  .button {
+    border: 2px solid;
+  }
+}
+
+/* A section of home, contact or the menu */
+.part {
+  padding-top: 3rem;
+}
+
+.part h2 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+.price-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.price-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.price-list li > img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.number {
+  flex: 0 0 min(2.5rem, 18%);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.details {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-width: 0;
+}
+
+.names {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
+.names span {
+  display: block;
+  max-width: 48ch;
+}
+
+.english {
+  font-weight: 500;
+  font-size: 1.0625rem;
+}
+
+.chinese {
+  color: var(--accent);
+  font-size: 1.125rem;
+}
+
+h2 .chinese {
+  font-size: 0.75em;
+}
+
+.pack {
+  flex: 1 1 auto;
+}
+
+.price {
+  margin-left: auto;
+  text-align: right;
+  font-weight: 500;
+  font-size: 1.125rem;
+}
+
+.stock {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.stock span {
+  display: block;
+}
+
+.stock .state {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Sold out or not back yet: boxed, so colour isn't the only sign */
+.stock .gone {
+  padding-inline: 0.5rem;
+  border: 1px solid;
+}
+
+.updated {
+  font-size: 0.875rem;
+}
+
+.variants,
+.allergens {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0.25rem 0 0;
+}
+
+.variants {
+  padding: 0;
+  list-style: none;
+}
+
+.price-list .variants li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.variant-price {
+  margin-left: auto;
+  font-weight: 500;
+}
+
+.menu-top {
+  padding-top: 2rem;
+}
+
+.menu-top h1 {
+  margin: 0;
+  font-size: 2.25rem;
+}
+
+/* Three across, however many there are, and no room kept for a missing one */
+.strip {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.strip img {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  height: clamp(5rem, 20vw, 14rem);
+  object-fit: cover;
+}
+
+/* One part after another. From 1000px, baked buns beside the rest */
+.board {
+  padding-bottom: 1rem;
+}
+
+.menu-part {
+  padding: 2.5rem 28px 0;
+}
+
+.filters {
+  padding-top: 1rem;
+}
+
+/* The buttons stay hidden until their script has run. Where scripts can run,
+   their room is kept, so the list doesn't jump down when they appear */
+@media (scripting: enabled) {
+  .filters[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+}
+
+.filters fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filters legend {
+  padding: 0;
+  font-weight: 500;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+.option {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* The tick keeps its place when hidden, so no button moves as one is pressed */
+.option::before {
+  content: '✓' / '';
+  margin-right: 0.375rem;
+  visibility: hidden;
+}
+
+.option[aria-pressed='true'] {
+  border-color: var(--black);
+  background: var(--black);
+  color: var(--white);
+}
+
+.option[aria-pressed='true']::before {
+  visibility: visible;
+}
+
+.filters summary {
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding-block: 0.625rem;
+  cursor: pointer;
+}
+
+.steamed {
+  --accent: var(--deep-pink);
+  margin-top: 2.5rem;
+  padding-bottom: 1.5rem;
+  background: var(--steam-blue);
+}
+
+/* A link to a part of the menu stops with some room above its heading */
+.menu-part h2 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.menu-part h2 .chinese {
+  margin-left: 0.25rem;
+}
+
+/* Home's popular items: a large photo, then the number and the details */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(23rem, 100%), 1fr));
+  gap: 1rem;
+  border: 0;
+}
+
+.price-list.cards > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'photo photo'
+    'number details';
+  align-content: start;
+  padding-top: 0;
+  border: 0;
+}
+
+.price-list.cards > li > img {
+  grid-area: photo;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.cards .number {
+  grid-area: number;
+}
+
+.cards .details {
+  grid-area: details;
+}
+
+.more {
+  max-width: none;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.more a,
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Custom cakes: pale blue, with one large photo beside the words */
+.band {
+  margin-top: 3rem;
+  padding-block: 2.5rem;
+  background: var(--steam-blue);
+}
+
+.band .width {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 3rem;
+}
+
+.band .words {
+  flex: 1 1 min(18rem, 100%);
+  min-width: 0;
+}
+
+.band h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.band p {
+  margin: 0;
+}
+
+.band .width > img {
+  flex: 1 1 min(24rem, 100%);
+  width: 100%;
+  min-width: 0;
+  max-width: 540px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* The next cakes, side by side. However many there are, they fill the row */
+.band .next {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  margin-block: 1.5rem 0;
+  list-style: none;
+}
+
+.next li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.next a,
+.wall a {
+  display: block;
+}
+
+.next img {
+  width: 100%;
+  height: min(36vw, 450px);
+  object-fit: cover;
+}
+
+.gallery-top {
+  padding-block: 2rem 1rem;
+}
+
+.gallery-top h1 {
+  margin: 0;
+  font-size: 2.25rem;
+}
+
+.gallery-top p {
+  margin-block: 0.5rem;
+}
+
+/* Edge to edge, with thin gaps. Tall frames, so that a tall cake fits */
+.wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wall img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* Inside the photo, as there is no room around it. White beside black, so it shows
+   on any photo */
+.wall a:focus-visible {
+  position: relative;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.wall a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 3px solid var(--white);
+}
+
+/* What a mouse is over. A touch screen would leave it on after a tap. Nothing
+   here takes up room, so nothing moves */
+@media (hover: hover) {
+  a:hover,
+  .filters summary:hover {
+    text-decoration: underline 0.125rem;
+  }
+
+  .button:hover {
+    background: var(--white);
+    color: var(--black);
+    box-shadow: inset 0 0 0 2px var(--black);
+  }
+
+  .option:hover {
+    border-color: var(--black);
+    box-shadow: inset 0 0 0 2px var(--black);
+  }
+
+  /* Still black, so it can't be taken for one that isn't pressed */
+  .option[aria-pressed='true']:hover {
+    box-shadow:
+      inset 0 0 0 2px var(--black),
+      inset 0 0 0 4px var(--white);
+  }
+
+  /* The same frames as for the keyboard */
+  .next a:hover {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .wall a:hover {
+    position: relative;
+    outline: 3px solid var(--ink);
+    outline-offset: -3px;
+  }
+
+  .wall a:hover::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 3px solid var(--white);
+  }
+}
+
+.page-links {
+  padding-top: 1.5rem;
+}
+
+.page-links a {
+  justify-content: center;
+}
+
+/* Among other words, so underlined like any link in the text */
+.page-links a[rel],
+.cake nav a {
+  text-decoration-line: underline;
+}
+
+/* One cake: all of its photo, then its words, beside it on a wide screen */
+.cake {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem 3rem;
+  padding-top: 1rem;
+}
+
+.cake img {
+  width: 100%;
+}
+
+.cake h1 {
+  margin: 0 0 1rem;
+}
+
+.cake h2 {
+  margin: 1.5rem 0 0;
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+/* The number stays in view beside each step */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  column-gap: 2.5rem;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.steps li::marker {
+  font-weight: 500;
+  font-size: 1.125rem;
+}
+
+.steps p {
+  margin-top: 0.25rem;
+}
+
+.steps h3 {
+  margin: 0;
+  font-weight: 500;
+  font-size: 1.125rem;
+}
+
+.visit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem 4rem;
+}
+
+.visit section {
+  flex: 1 1 min(20rem, 100%);
+  min-width: 0;
+}
+
+address {
+  font-style: normal;
+}
+
+.phones {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phones a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.hours {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.hours div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 1rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.hours dd {
+  margin: 0;
+}
+
+/* In px, so that larger text doesn't swap a desktop to the phone layout */
+@media (min-width: 800px) {
+  .bar {
+    padding-block: 1.875rem;
+  }
+
+  header nav ul {
+    column-gap: 2rem;
+  }
+
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 4.75rem;
+  }
+
+  .banner h1 {
+    font-size: 4rem;
+  }
+
+  .shop h1 {
+    font-size: 3rem;
+  }
+
+  /* Over the lower edge of the photo. It reaches into the page's side padding,
+     so the words stay in line with the headings below */
+  .shop:not(.plain) .message {
+    max-width: 38rem;
+    margin-top: -8rem;
+    margin-inline-start: -28px;
+    padding: 2rem 28px 0;
+  }
+
+  .shop.plain .message {
+    padding-block: 4.75rem;
+  }
+
+  .part {
+    padding-top: 4.75rem;
+  }
+
+  .part h2,
+  .band h2 {
+    font-size: 2.5rem;
+  }
+
+  .band {
+    margin-top: 4.75rem;
+  }
+
+  .menu-top h1,
+  .gallery-top h1 {
+    font-size: 4rem;
+  }
+
+  .cake {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    padding-top: 2rem;
+  }
+
+  .menu-part h2 {
+    font-size: 2.5rem;
+  }
+}
+
+@media (min-width: 600px) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  /* The number sits over the photo, which leaves the words more room */
+  .board .price-list > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    row-gap: 0.25rem;
+  }
+
+  .board .price-list > li > img {
+    grid-column: 1;
+    width: 56px;
+    height: 56px;
+  }
+
+  .board .details {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-content: start;
+  }
+}
+
+/* In px, so that larger text doesn't swap a desktop to the phone layout */
+@media (min-width: 1000px) {
+  .wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .board {
+    display: flex;
+    align-items: flex-start;
+    gap: 2.5rem;
+    max-width: 1160px;
+    margin-inline: auto;
+    padding-inline: 28px;
+  }
+
+  .column {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* A column with everything filtered out gives up its room */
+  .column:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+
+  .menu-part {
+    padding-inline: 0;
+  }
+
+  .menu-part.steamed {
+    margin-top: 1.5rem;
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  /* Level with the heading across the board */
+  .menu-part:first-child {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+  }
+}

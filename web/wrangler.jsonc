@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rose-and-steam",
+  "compatibility_date": "2026-12-08",
+  "send_metrics": false,
+  // Static files only. The enquiry function arrives in iteration 6.
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+}

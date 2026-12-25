@@ -1,0 +1,55 @@
+---
+// One row of a price list. The menu shows everything with a small photo; home
+// leaves out the variants and allergens, and has a large photo.
+import {
+  allergenText,
+  pounds,
+  priceOf,
+  stockLabel,
+  updatedLabel,
+} from '../data/format.ts';
+import type { Site } from '../data/site.ts';
+import Photo from './Photo.astro';
+
+interface Props {
+  item: Site['menu'][number];
+  full?: boolean;
+}
+
+const { item, full = false } = Astro.props;
+const gone = item.stock.state === 'out' || item.stock.state === 'back';
+// For the menu's filters. Left off when not entered, which is not "none"
+---
+
+<li data-allergens={full ? item.allergens?.join(' ') : undefined}>
+  <span class="number">{item.number}</span>
+  {item.photo && <Photo photo={item.photo} kind={full ? 'thumb' : 'card'} />}
+  <div class="details">
+    <p class="names">
+      <span class="english">{item.nameEn}</span>
+      <span class="chinese" lang="zh-Hant">
+        {item.nameZh}
+      </span>
+    </p>
+    <span class="pack">{item.pack}</span>
+    <span class="price">{priceOf(item)}</span>
+    <p class="stock">
+      <span class:list={['state', { gone }]}>{stockLabel(item.stock)}</span>
+      <span class="updated">Updated {updatedLabel(item.stock.updatedAt)}</span>
+    </p>
+    {full && item.variants && (
+      <ul class="variants">
+        {item.variants.map((variant) => (
+          <li>
+            <span>{variant.nameEn}</span>
+            <span class="chinese" lang="zh-Hant">
+              {variant.nameZh}
+            </span>
+            <span class="variant-price">{pounds(variant.pricePence)}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+    {full && <p class="allergens">Allergens: {allergenText(item.allergens)}</p>}
+  </div>
+</li>

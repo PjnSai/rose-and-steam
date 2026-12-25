@@ -1,0 +1,17 @@
+# LF everywhere, so files are the same on Windows and in CI
+* text=auto eol=lf
+
+# Never convert or diff these as text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.glb binary
+*.ktx2 binary
