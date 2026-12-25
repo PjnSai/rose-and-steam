@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RoseAndSteam.Staff/RoseAndSteam.Staff.csproj" />
+  <Project Path="RoseAndSteam.Staff.Tests/RoseAndSteam.Staff.Tests.csproj" />
+</Solution>

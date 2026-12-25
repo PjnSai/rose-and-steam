@@ -4,10 +4,13 @@ dist/
 .astro/
 .wrangler/
 *.tsbuildinfo
+staff/**/bin/
+staff/**/obj/
 
 # Test and check output
 coverage/
 test-results/
+TestResults/
 playwright-report/
 blob-report/
 .lighthouseci/
