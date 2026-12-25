@@ -1,4 +1,4 @@
-# Runs verify.ps1, the same checks as on a PC.
+# Runs verify.ps1, the same checks as on a PC, in two jobs side by side.
 name: verify
 
 on:
@@ -10,7 +10,31 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  web:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+
+      - run: npm ci --prefix web
+
+      # The version comes from the Playwright package in the lock file
+      - name: Install the browser for the browser checks
+        working-directory: web
+        run: npx --no-install playwright install --with-deps --only-shell chromium
+
+      - name: Check the public site
+        shell: pwsh
+        run: ./verify.ps1 -Part web
+
+  staff:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -20,10 +44,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          node-version: 26.15.1
-          package-manager-cache: false
+          global-json-file: staff/global.json
 
       # The checksum is from the gitleaks release. Change it with the version.
       - name: Install gitleaks
@@ -46,13 +69,22 @@ jobs:
           printf '%s\n' '*.md' '/notes/' >> .git/info/exclude
           git config core.ignorecase true
 
-      - run: npm ci --prefix web
-
-      # The version comes from the Playwright package in the lock file
-      - name: Install the browser for the browser checks
-        working-directory: web
-        run: npx --no-install playwright install --with-deps --only-shell chromium
-
-      - name: Run every check
+      - name: Check the staff app and the whole repository
         shell: pwsh
-        run: ./verify.ps1
+        run: ./verify.ps1 -Part staff
+
+  # The rule on main needs this job. Without always() it would be skipped when a
+  # job above fails, and GitHub counts a skipped job as passed.
+  verify:
+    needs: [web, staff]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Both jobs must have passed
+        env:
+          WEB: ${{ needs.web.result }}
+          STAFF: ${{ needs.staff.result }}
+        run: |
+          echo "web: $WEB, staff: $STAFF"
+          [ "$WEB" = success ] && [ "$STAFF" = success ]

@@ -1,10 +1,17 @@
 # Runs every check, on a PC and in CI. Before the first run: npm ci --prefix web
+# CI runs the two parts side by side. The checks on the whole repository go with
+# staff, the quicker part.
+param([ValidateSet('all', 'web', 'staff')][string]$Part = 'all')
+
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $env:ASTRO_TELEMETRY_DISABLED = '1'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+$env:TESTINGPLATFORM_TELEMETRY_OPTOUT = '1'
 
 $root = $PSScriptRoot
 $web = Join-Path $root 'web'
+$staff = Join-Path $root 'staff'
 $failed = @()
 $times = @()
 
@@ -74,13 +81,7 @@ function Find-ForbiddenFiles {
   }
 }
 
-if (-not (Test-Path (Join-Path $web 'node_modules'))) {
-  Write-Host 'Packages are missing. Run: npm ci --prefix web'
-  exit 1
-}
-
-Push-Location $web
-try {
+function Test-Web {
   Invoke-Check 'Format' { npm run --silent format:check }
   Invoke-Check 'Lint' { npm run --silent lint }
   Invoke-Check 'Types' { npm run --silent types }
@@ -92,16 +93,39 @@ try {
   Invoke-Check 'Speed checks' { npm run --silent test:speed }
   Invoke-Check 'Dependency audit' { npm audit --audit-level=low }
 }
-finally { Pop-Location }
 
-Push-Location $root
-try {
+function Test-Staff {
+  # Vulnerable packages are left to the last check, so they don't fail the rest
+  Invoke-Check 'Staff packages match the lock files' { dotnet restore --locked-mode -p:NuGetAudit=false }
+  Invoke-Check 'Staff format' { dotnet format --verify-no-changes --no-restore }
+  Invoke-Check 'Staff build' { dotnet build --no-restore }
+  Invoke-Check 'Staff tests' { dotnet test --no-build }
+  # --force, so an unchanged restore still asks again. Any known vulnerability
+  # is an error, and so is not being able to ask.
+  Invoke-Check 'Staff dependency audit' { dotnet restore --locked-mode --force }
+}
+
+function Test-Repository {
   Invoke-Check 'Secrets in history' { gitleaks git . --no-banner --redact --verbose }
   Invoke-Check 'Secrets in staged changes' { gitleaks git . --staged --no-banner --redact --verbose }
   Invoke-Check 'Secrets in files' { Find-SecretsInFiles }
   Invoke-Check 'Private and secret files' { Find-ForbiddenFiles }
 }
-finally { Pop-Location }
+
+if ($Part -ne 'staff') {
+  if (-not (Test-Path (Join-Path $web 'node_modules'))) {
+    Write-Host 'Packages are missing. Run: npm ci --prefix web'
+    exit 1
+  }
+  Push-Location $web
+  try { Test-Web } finally { Pop-Location }
+}
+if ($Part -ne 'web') {
+  Push-Location $staff
+  try { Test-Staff } finally { Pop-Location }
+  Push-Location $root
+  try { Test-Repository } finally { Pop-Location }
+}
 
 Write-Host "`nSeconds taken:"
 $times | ForEach-Object { Write-Host $_ }
