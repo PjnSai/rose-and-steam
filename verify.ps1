@@ -97,6 +97,7 @@ function Test-Web {
 function Test-Staff {
   # Vulnerable packages are left to the last check, so they don't fail the rest
   Invoke-Check 'Staff packages match the lock files' { dotnet restore --locked-mode -p:NuGetAudit=false }
+  Invoke-Check 'Staff tools' { dotnet tool restore }
   Invoke-Check 'Staff format' { dotnet format --verify-no-changes --no-restore }
   Invoke-Check 'Staff build' { dotnet build --no-restore }
   Invoke-Check 'Staff tests' { dotnet test --no-build }
