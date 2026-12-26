@@ -6,7 +6,8 @@ using Xunit;
 
 namespace RoseAndSteam.Staff.Tests;
 
-public class DatabaseTests(TestDatabase database) : IClassFixture<TestDatabase>
+[Collection(TestDatabase.Shared)]
+public class DatabaseTests(TestDatabase database)
 {
     private const string Refused = PostgresErrorCodes.InsufficientPrivilege;
 
@@ -35,7 +36,8 @@ public class DatabaseTests(TestDatabase database) : IClassFixture<TestDatabase>
         Assert.True(database.Migration.ExitCode == 0, database.Migration.Output);
 
         Assert.Equal(
-            ["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers", "__EFMigrationsHistory"],
+            ["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers", "__EFMigrationsHistory",
+                "change_log", "security_log"],
             (await Tables()).Order(StringComparer.Ordinal));
     }
 
@@ -118,7 +120,7 @@ public class DatabaseTests(TestDatabase database) : IClassFixture<TestDatabase>
     [InlineData("SELECT * FROM {0}")]
     [InlineData("DELETE FROM {0}")]
     [InlineData("DROP TABLE {0} CASCADE")]
-    public async Task TheCleanupUserHasNoAccessYet(string sql)
+    public async Task TheCleanupUserCannotTouchAnyTableDirectly(string sql)
     {
         var tables = await Tables();
         Assert.NotEmpty(tables);

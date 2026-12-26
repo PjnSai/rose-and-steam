@@ -2,11 +2,30 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace RoseAndSteam.Staff.Data;
 
 // IdentityUserContext rather than IdentityDbContext, as there is one staff role
-public class StaffDb(DbContextOptions<StaffDb> options) : IdentityUserContext<IdentityUser>(options);
+public class StaffDb(DbContextOptions<StaffDb> options) : IdentityUserContext<IdentityUser>(options)
+{
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        base.OnModelCreating(model);
+        SetByPostgres(model.Entity<SecurityLogEntry>());
+        SetByPostgres(model.Entity<ChangeLogEntry>());
+        model.Entity<ChangeLogEntry>().Property(entry => entry.AccountId).IsRequired();
+    }
+
+    private static void SetByPostgres<T>(EntityTypeBuilder<T> log) where T : LogEntry
+    {
+        log.Property(entry => entry.Id).UseIdentityAlwaysColumn();
+        // Not now(), which is when the transaction began, so the app could choose it
+        log.Property(entry => entry.At).HasDefaultValueSql("clock_timestamp()");
+        // Not current_user, which inside the cleanup function is its owner
+        log.Property(entry => entry.DbUser).HasDefaultValueSql("session_user");
+    }
+}
 
 // Used only by the dotnet ef command, so migrations never run as the app's user
 public class StaffDbForMigrations : IDesignTimeDbContextFactory<StaffDb>

@@ -5,10 +5,16 @@ using Xunit;
 
 namespace RoseAndSteam.Staff.Tests;
 
+// One database for every class that needs it, so those classes run one at a time
+[CollectionDefinition(TestDatabase.Shared)]
+public sealed class SharedDatabase : ICollectionFixture<TestDatabase>;
+
 // A temporary Postgres from docker-compose.yml, with its own project name, port
 // and volume, so it never meets the local database. Removed even if a test fails.
 public sealed class TestDatabase : IAsyncLifetime
 {
+    public const string Shared = "database";
+
     private static readonly string Root = FindRoot();
     private static readonly Dictionary<string, string> Settings = ReadSettings();
 
@@ -68,6 +74,11 @@ public sealed class TestDatabase : IAsyncLifetime
     public static Task<(int ExitCode, string Output)> Compose(params string[] args) =>
         Run("docker", ["compose", "--project-name", "rose-and-steam-test",
             "--env-file", Path.Combine(Root, ".env.test"), .. args], []);
+
+    // The same way the owner runs it
+    public static Task<(int ExitCode, string Output)> Command(string cleanupConnection, params string[] args) =>
+        Run("dotnet", ["run", "--no-build", "--project", "RoseAndSteam.Staff", "--", .. args],
+            new() { ["ConnectionStrings__Cleanup"] = cleanupConnection });
 
     private static Task<(int ExitCode, string Output)> Remove() => Compose("down", "--volumes", "--timeout", "5");
 
