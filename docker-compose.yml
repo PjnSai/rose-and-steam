@@ -1,0 +1,30 @@
+# Postgres for local work. The staff tests start a second, temporary copy of it
+# under another project name and port.
+name: rose-and-steam
+
+services:
+  postgres:
+    # Change the version and digest together
+    image: postgres:18.7-alpine3.24@sha256:35e905948140421ac0f2eb620a4c387d3d9de12d20e6654f14917dbd2851e0df
+    environment:
+      POSTGRES_DB: rose_and_steam
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      MIGRATIONS_PASSWORD: ${MIGRATIONS_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+      CLEANUP_PASSWORD: ${CLEANUP_PASSWORD:?}
+    ports:
+      # Without 127.0.0.1, Docker would open it to the whole network
+      - "127.0.0.1:${POSTGRES_PORT:?}:5432"
+    volumes:
+      - data:/var/lib/postgresql
+      # Runs once, when the data volume is empty
+      - ./staff/database/users.sql:/docker-entrypoint-initdb.d/users.sql:ro
+    healthcheck:
+      # Over TCP, as the server that runs users.sql listens only on a socket
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  data:
