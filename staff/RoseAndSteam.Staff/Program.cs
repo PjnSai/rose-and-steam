@@ -33,22 +33,28 @@ builder.Services.AddHealthChecks();
 builder.Services.AddRazorPages();
 // Made now. Made on first use, it would slow the first unknown username after a restart
 builder.Services.AddSingleton(NobodysHash.Make());
+builder.Services.AddSingleton(_ => new TwoFactorSecrets(builder.Configuration["TwoFactor:Key"]));
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
-{
-    // The address asked for isn't carried along, as it can hold a token
-    options.Events.OnRedirectToLogin = options.Events.OnRedirectToAccessDenied = context =>
-    {
-        context.Response.Redirect("/sign-in");
-        return Task.CompletedTask;
-    };
-});
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options => SetUp(options, "__Host-staff-session", Limits.SessionTime))
+    .AddCookie(CodeModel.PasswordPassed, options => SetUp(options, "__Host-staff-password", Limits.PasswordPassedTime));
 // Everything is refused without a password and a code, even an address that doesn't
 // exist, unless it is marked as open below or on its page
 var signedIn = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim("amr", "mfa").Build();
-builder.Services.AddAuthorizationBuilder().SetDefaultPolicy(signedIn).SetFallbackPolicy(signedIn);
+builder.Services.AddAuthorizationBuilder().SetDefaultPolicy(signedIn).SetFallbackPolicy(signedIn)
+    // Only for the code page
+    .AddPolicy(CodeModel.PasswordPassed, policy => policy
+        .AddAuthenticationSchemes(CodeModel.PasswordPassed).RequireAuthenticatedUser());
 
 var app = builder.Build();
+// Stops now rather than at someone's first code. dotnet ef and clean-logs never get
+// here, as they must work without the key.
+try { app.Services.GetRequiredService<TwoFactorSecrets>(); }
+catch (Refusal refusal)
+{
+    Console.Error.WriteLine(refusal.Message);
+    return 1;
+}
 app.Use(Replies.AddHeaders);
 // In every environment. In Development .NET adds a page that shows the form and the
 // code, but this catches the error first.
@@ -73,3 +79,21 @@ app.MapRazorPages();
 await Accounts.PractiseLookup(app.Services, app.Logger);
 app.Run();
 return 0;
+
+// With __Host-, browsers refuse the cookie unless it is Secure and for this site alone
+static void SetUp(CookieAuthenticationOptions options, string name, TimeSpan lasts)
+{
+    options.Cookie.Name = name;
+    options.Cookie.Path = "/";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.ExpireTimeSpan = lasts;
+    options.SlidingExpiration = false;
+    // The address asked for isn't carried along, as it can hold a token
+    options.Events.OnRedirectToLogin = options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.Redirect("/sign-in");
+        return Task.CompletedTask;
+    };
+}

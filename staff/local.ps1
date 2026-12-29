@@ -65,11 +65,8 @@ $start.Arguments = "run --no-build --project RoseAndSteam.Staff -- $(if ($web) {
 $start.WorkingDirectory = $PSScriptRoot
 # With this off and nothing redirected, the command shares this window's terminal
 $start.UseShellExecute = $false
-if ($web) { $start.EnvironmentVariables['ConnectionStrings__App'] = $connection.ConnectionString }
-else {
-  $start.EnvironmentVariables['ConnectionStrings__Accounts'] = $connection.ConnectionString
-  $start.EnvironmentVariables['TwoFactor__Key'] = Read-Setting 'TwoFactor__Key'
-}
+$start.EnvironmentVariables["ConnectionStrings__$(if ($web) { 'App' } else { 'Accounts' })"] = $connection.ConnectionString
+$start.EnvironmentVariables['TwoFactor__Key'] = Read-Setting 'TwoFactor__Key'
 $start.EnvironmentVariables['DOTNET_CLI_TELEMETRY_OPTOUT'] = '1'
 
 $process = [Diagnostics.Process]::Start($start)

@@ -1,0 +1,24 @@
+@page "/sign-in/code"
+@model CodeModel
+@{
+    ViewData["Title"] = Model.Failed ? "Error: enter your code" : "Enter your code";
+}
+<h1>Enter your code</h1>
+@if (Model.Failed)
+{
+    <p class="error" role="alert">That code didn't work. Check it and try again. Each code works only once, so you may need to wait for a new one.</p>
+}
+<form method="post" action="/sign-in/code">
+    <label for="code">6-digit code from your authenticator app</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+    <button>Sign in</button>
+    @Html.AntiForgeryToken()
+</form>
+<h2>Use a recovery code instead</h2>
+<form method="post" action="/sign-in/code">
+    <label for="recovery-code">Recovery code</label>
+    <input id="recovery-code" name="recovery-code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <button>Use recovery code</button>
+    @Html.AntiForgeryToken()
+</form>
+<p><a href="/sign-in">Start again</a></p>

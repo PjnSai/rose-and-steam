@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -7,6 +8,13 @@ namespace RoseAndSteam.Staff;
 // store both as they are. key is TwoFactor__Key, 32 random bytes in base64.
 public class TwoFactorSecrets(string? key)
 {
+    // Where both are kept, under the names Identity's own store uses
+    public const string Provider = "[AspNetUserStore]";
+    public const string AuthenticatorKey = "AuthenticatorKey";
+    public const string RecoveryCodes = "RecoveryCodes";
+
+    public const string Base32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
     private const int NonceSize = 12;
     private const int TagSize = 16;
 
@@ -45,7 +53,7 @@ public class TwoFactorSecrets(string? key)
     }
 
     // 160 random bits in base32, which is what authenticator apps take
-    public static string NewKey() => RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", 32);
+    public static string NewKey() => RandomNumberGenerator.GetString(Base32, 32);
 
     // The alphabet is Identity's. It has nothing that looks like something else.
     public static string[] NewRecoveryCodes() => [.. Enumerable.Range(0, Limits.RecoveryCodes)
@@ -57,6 +65,10 @@ public class TwoFactorSecrets(string? key)
 
     public static string InGroups(string secret, char between) =>
         string.Join(between, secret.Chunk(4).Select(group => new string(group)));
+
+    // Undoes InGroups, whatever kind of dash or space was typed
+    public static string WithoutGaps(string typed) => string.Concat(
+        typed.Where(letter => !char.IsWhiteSpace(letter) && char.GetUnicodeCategory(letter) != UnicodeCategory.DashPunctuation));
 
     private static byte[] Read(string? key)
     {

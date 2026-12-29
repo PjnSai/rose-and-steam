@@ -84,14 +84,21 @@ public sealed class TestDatabase : IAsyncLifetime
         Run("dotnet", ["run", "--no-build", "--project", "RoseAndSteam.Staff", "--", .. args],
             new() { ["ConnectionStrings__Cleanup"] = cleanupConnection });
 
+    // null means no key at all. Port 0 is any free one, in case the app does start.
+    public static Task<(int ExitCode, string Output)> Web(string? key) =>
+        Run("dotnet", ["run", "--no-build", "--project", "RoseAndSteam.Staff", "--", "--urls", "http://127.0.0.1:0"],
+            key is null ? [] : new() { [TwoFactorKey.Setting] = key }, TimeSpan.FromSeconds(30));
+
     private static Task<(int ExitCode, string Output)> Remove() => Compose("down", "--volumes", "--timeout", "5");
 
-    private static Task<(int ExitCode, string Output)> Migrate(string connection) =>
-        Run("dotnet", ["ef", "database", "update", "--no-build", "--project", "RoseAndSteam.Staff"],
+    // to is the last migration to keep, or null for all of them
+    public static Task<(int ExitCode, string Output)> Migrate(string connection, string? to = null) =>
+        Run("dotnet", ["ef", "database", "update", .. to is null ? Array.Empty<string>() : [to],
+            "--no-build", "--project", "RoseAndSteam.Staff"],
             new() { ["ConnectionStrings__Migrations"] = connection });
 
     private static async Task<(int ExitCode, string Output)> Run(
-        string program, string[] args, Dictionary<string, string> environment)
+        string program, string[] args, Dictionary<string, string> environment, TimeSpan? longest = null)
     {
         var start = new ProcessStartInfo(program, args)
         {
@@ -101,10 +108,12 @@ public sealed class TestDatabase : IAsyncLifetime
         };
         // A shell variable would win over the test file
         foreach (var name in Settings.Keys) start.Environment.Remove(name);
+        // So that a command which needs it without saying so fails here
+        start.Environment.Remove(TwoFactorKey.Setting);
         foreach (var (name, value) in environment) start.Environment[name] = value;
 
         using var process = Process.Start(start)!;
-        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+        using var limit = new CancellationTokenSource(longest ?? TimeSpan.FromMinutes(4));
         var output = process.StandardOutput.ReadToEndAsync(limit.Token);
         var errors = process.StandardError.ReadToEndAsync(limit.Token);
         try

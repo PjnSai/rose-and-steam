@@ -9,9 +9,13 @@ namespace RoseAndSteam.Staff.Data;
 // IdentityUserContext rather than IdentityDbContext, as there is one staff role
 public class StaffDb(DbContextOptions<StaffDb> options) : IdentityUserContext<IdentityUser>(options)
 {
+    // The 30 second slot of the last authenticator code used (AuthenticatorCodes)
+    public const string LastCodeStep = "LastCodeStep";
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         base.OnModelCreating(model);
+        model.Entity<IdentityUser>().Property<long>(LastCodeStep);
         SetByPostgres(model.Entity<SecurityLogEntry>());
         SetByPostgres(model.Entity<ChangeLogEntry>());
         model.Entity<ChangeLogEntry>().Property(entry => entry.AccountId).IsRequired();

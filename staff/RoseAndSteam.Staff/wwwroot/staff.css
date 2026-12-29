@@ -27,6 +27,13 @@ h1 {
   line-height: 1.25;
 }
 
+h2 {
+  margin-top: 3rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
 p {
   max-width: 48ch;
 }

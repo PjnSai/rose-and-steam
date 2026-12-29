@@ -349,10 +349,11 @@ public class LogTests : LogDatabase
     private static Task<DateTime> LatestTime() =>
         TestDatabase.Scalar<DateTime>(TestDatabase.Admin, "SELECT max(at) FROM security_log");
 
-    private static Task<int> Failures() =>
-        TestDatabase.Scalar<int>(TestDatabase.Admin, "SELECT \"AccessFailedCount\" FROM \"AspNetUsers\"");
+    private static Task<long> Failures() =>
+        TestDatabase.Scalar<long>(TestDatabase.Admin, "SELECT \"LastCodeStep\" FROM \"AspNetUsers\"");
 
-    // The pattern every logged action follows: one transaction for both
+    // The pattern every logged action follows: one transaction for both. The count is
+    // kept in the only account column the app may change.
     private static async Task CountAFailure(
         Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> app, string id)
     {
@@ -360,7 +361,7 @@ public class LogTests : LogDatabase
         var db = scope.ServiceProvider.GetRequiredService<Data.StaffDb>();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var account = await db.Users.SingleAsync(user => user.Id == id);
-        account.AccessFailedCount++;
+        db.Entry(account).Property<long>("LastCodeStep").CurrentValue++;
         await db.SaveChangesAsync();
         await scope.ServiceProvider.GetRequiredService<SecurityLog>()
             .Write(SecurityEvent.PasswordChecked, LogResult.Failed, account);

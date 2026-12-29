@@ -25,7 +25,8 @@ public partial class SignInTests : LogDatabase
 {
     private const string Password = "planted café password 生日";
     private const string Wrong = "The username or password is wrong.";
-    private const string Accepted = "Password accepted.";
+    // On the code page, which is where a right password leads
+    private const string Accepted = "<h1>Enter your code</h1>";
 
     [Theory]
     [InlineData("mei", Password)]
@@ -36,7 +37,7 @@ public partial class SignInTests : LogDatabase
     {
         var mei = await AddMei();
         await using var app = App();
-        using var client = app.CreateClient();
+        using var client = SecureClient(app);
 
         var (status, page) = await SignIn(client, username, typed);
 
@@ -53,7 +54,7 @@ public partial class SignInTests : LogDatabase
         var spaces = new string(' ', 15);
         await AddMei(spaces);
         await using var app = App();
-        using var client = app.CreateClient();
+        using var client = SecureClient(app);
 
         Assert.Contains(Accepted, (await SignIn(client, "mei", spaces)).Page);
         Assert.Contains(Wrong, (await SignIn(client, "mei", spaces + " ")).Page);
@@ -65,13 +66,15 @@ public partial class SignInTests : LogDatabase
     {
         await AddMei();
         await using var app = App();
-        using var client = app.CreateClient(new() { AllowAutoRedirect = false });
+        using var client = SecureClient(app, followRedirects: false);
         var fields = await Form(client, "mei", Password);
 
         using var response = await client.PostAsync("/sign-in", new FormUrlEncodedContent(fields), Cancel);
 
-        Assert.Contains(Accepted, await response.Content.ReadAsStringAsync(Cancel));
-        Assert.False(response.Headers.Contains("Set-Cookie"));
+        Assert.Equal("/sign-in/code", response.Headers.Location?.OriginalString);
+        Assert.StartsWith("__Host-staff-password=", Assert.Single(response.Headers.GetValues("Set-Cookie")));
+        Assert.Contains(Accepted, await client.GetStringAsync("/sign-in/code", Cancel));
+        // CodeTests tries it on every other route too
         using var home = await client.GetAsync("/", Cancel);
         Assert.Equal(HttpStatusCode.Redirect, home.StatusCode);
     }
@@ -327,9 +330,10 @@ public partial class SignInTests : LogDatabase
         await using var app = App();
         app.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
         app.StartServer();
-        using var client = app.CreateClient();
+        // Our own, as the one .NET's test library makes for a real port follows redirects
+        using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = app.ClientOptions.BaseAddress };
 
-        Assert.Equal((HttpStatusCode.OK, true), await Send(8192));
+        Assert.Equal((HttpStatusCode.Redirect, true), await Send(8192));
         Assert.Equal((HttpStatusCode.BadRequest, false), await Send(8193));
         // The token in a header lets the form past the forgery check unread
         Assert.Equal((HttpStatusCode.BadRequest, false), await Send(8193, tokenInHeader: true));
@@ -342,8 +346,7 @@ public partial class SignInTests : LogDatabase
             using var request = new HttpRequestMessage(HttpMethod.Post, "/sign-in") { Content = AsForm(body.PadRight(size, 'x')) };
             if (tokenInHeader) request.Headers.Add("RequestVerificationToken", fields["__RequestVerificationToken"]);
             using var response = await client.SendAsync(request, Cancel);
-            var page = await response.Content.ReadAsStringAsync(Cancel);
-            return (response.StatusCode, page.Contains(Accepted));
+            return (response.StatusCode, response.Headers.Location?.OriginalString == "/sign-in/code");
         }
     }
 
@@ -608,6 +611,10 @@ public partial class SignInTests : LogDatabase
 
     private static WebApplicationFactory<Program> App() =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(host => host.UseSetting("ConnectionStrings:App", TestDatabase.App));
+
+    // Over https, as the sign-in cookies are only sent back there
+    private static HttpClient SecureClient(WebApplicationFactory<Program> app, bool followRedirects = true) =>
+        app.CreateClient(new() { BaseAddress = new("https://localhost"), AllowAutoRedirect = followRedirects });
 
     private static async Task<IdentityUser> AddMei(string password = Password)
     {

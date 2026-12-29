@@ -24,6 +24,7 @@ public class RouteTests(WebApplicationFactory<Program> app) : IClassFixture<WebA
         "/Index locked",
         "/health open",
         "/sign-in open",
+        "/sign-in/code locked",
         "/staff.css open",
     ];
 

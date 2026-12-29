@@ -113,12 +113,17 @@ public class DatabaseTests(TestDatabase database)
             await using (var db = Open(TestDatabase.App))
             {
                 var found = await db.Users.SingleAsync(user => user.UserName == "mei", cancel);
-                found.AccessFailedCount = 1;
+                db.Entry(found).Property("LastCodeStep").CurrentValue = 1L;
                 await db.SaveChangesAsync(cancel);
-                Assert.Equal(1, await TestDatabase.Scalar<int>(TestDatabase.Admin,
-                    "SELECT \"AccessFailedCount\" FROM \"AspNetUsers\""));
+                Assert.Equal(1, await TestDatabase.Scalar<long>(TestDatabase.Admin,
+                    "SELECT \"LastCodeStep\" FROM \"AspNetUsers\""));
 
                 db.Users.Remove(found);
+                await AssertRefused(db, cancel);
+            }
+            await using (var db = Open(TestDatabase.App))
+            {
+                (await db.Users.SingleAsync(user => user.UserName == "mei", cancel)).PasswordHash = "planted";
                 await AssertRefused(db, cancel);
             }
             await using (var db = Open(TestDatabase.App))
@@ -138,8 +143,8 @@ public class DatabaseTests(TestDatabase database)
     // Every right on every table and column, so an extra one fails too
     [Theory]
     [InlineData("staff_app",
-        "AspNetUserClaims SELECT", "AspNetUserTokens SELECT", "AspNetUserTokens UPDATE",
-        "AspNetUsers SELECT", "AspNetUsers UPDATE",
+        "AspNetUserClaims SELECT", "AspNetUserTokens SELECT", "AspNetUserTokens.Value UPDATE",
+        "AspNetUsers SELECT", "AspNetUsers.LastCodeStep UPDATE",
         "change_log.account_id INSERT", "change_log.action INSERT", "change_log.item_id INSERT", "change_log.item_type INSERT",
         "security_log.account_id INSERT", "security_log.event INSERT", "security_log.result INSERT")]
     [InlineData("staff_accounts",

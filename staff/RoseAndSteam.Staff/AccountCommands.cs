@@ -10,8 +10,6 @@ namespace RoseAndSteam.Staff;
 // after a command's name can be seen by other programs and is kept in the history.
 public class AccountCommands(ITerminal terminal, string? connection, string? twoFactorKey, HttpMessageHandler web)
 {
-    // Where Identity's own store keeps them
-    private const string TokenProvider = "[AspNetUserStore]";
     private const string Taken = "That username is taken.";
 
     public async Task<int> Run(string command)
@@ -127,8 +125,8 @@ public class AccountCommands(ITerminal terminal, string? connection, string? two
     {
         var key = TwoFactorSecrets.NewKey();
         var codes = TwoFactorSecrets.NewRecoveryCodes();
-        await SetToken(db, account, "AuthenticatorKey", secrets.Encrypt(account.Id, key));
-        await SetToken(db, account, "RecoveryCodes", string.Join(';', codes.Select(TwoFactorSecrets.Hash)));
+        await SetToken(db, account, TwoFactorSecrets.AuthenticatorKey, secrets.Encrypt(account.Id, key));
+        await SetToken(db, account, TwoFactorSecrets.RecoveryCodes, string.Join(';', codes.Select(TwoFactorSecrets.Hash)));
 
         return () =>
         {
@@ -142,10 +140,10 @@ public class AccountCommands(ITerminal terminal, string? connection, string? two
     // Updated in place, as this database user can't delete tokens
     private static async Task SetToken(StaffDb db, IdentityUser account, string name, string value)
     {
-        var token = await db.UserTokens.FindAsync(account.Id, TokenProvider, name);
+        var token = await db.UserTokens.FindAsync(account.Id, TwoFactorSecrets.Provider, name);
         if (token is null)
         {
-            db.UserTokens.Add(new() { UserId = account.Id, LoginProvider = TokenProvider, Name = name, Value = value });
+            db.UserTokens.Add(new() { UserId = account.Id, LoginProvider = TwoFactorSecrets.Provider, Name = name, Value = value });
         }
         else
         {
