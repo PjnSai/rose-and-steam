@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using RoseAndSteam.Staff;
 using RoseAndSteam.Staff.Data;
+using RoseAndSteam.Staff.Pages;
 
 if (args is ["clean-logs"]) return await CleanLogs.Run();
 if (args is [("add-staff" or "remove-staff" or "reset-password" or "reset-2fa") and var action])
@@ -20,13 +23,53 @@ if (args is [var command, ..] && !command.StartsWith('-'))
 var builder = WebApplication.CreateBuilder(args);
 // ASP.NET prints each request's full address, which can hold a code or token
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+// Its messages can repeat part of the connection's settings. Replies.Failure prints
+// what kind of error it was.
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.None);
 builder.Services.AddDbContext<StaffDb>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("App")));
 builder.Services.AddScoped<SecurityLog>();
 builder.Services.AddHealthChecks();
+builder.Services.AddRazorPages();
+// Made now. Made on first use, it would slow the first unknown username after a restart
+builder.Services.AddSingleton(NobodysHash.Make());
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+{
+    // The address asked for isn't carried along, as it can hold a token
+    options.Events.OnRedirectToLogin = options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.Redirect("/sign-in");
+        return Task.CompletedTask;
+    };
+});
+// Everything is refused without a password and a code, even an address that doesn't
+// exist, unless it is marked as open below or on its page
+var signedIn = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim("amr", "mfa").Build();
+builder.Services.AddAuthorizationBuilder().SetDefaultPolicy(signedIn).SetFallbackPolicy(signedIn);
 
 var app = builder.Build();
-app.MapHealthChecks("/health");
+app.Use(Replies.AddHeaders);
+// In every environment. In Development .NET adds a page that shows the form and the
+// code, but this catches the error first.
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    ExceptionHandler = Replies.Failure,
+    // .NET's own entry holds the whole error
+    SuppressDiagnosticsCallback = _ => true,
+});
+app.UseStatusCodePages(status => Replies.Error(status.HttpContext));
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
+// Each file has its own route, so that the route list test sees it. UseStaticFiles
+// would open the whole folder without one.
+app.MapGet("/staff.css", () => Results.File("staff.css", "text/css")).AllowAnonymous();
+app.MapHealthChecks("/health").AllowAnonymous();
+app.MapRazorPages();
+
+// Before it listens, so that no sign-in can come first
+await Accounts.PractiseLookup(app.Services, app.Logger);
 app.Run();
 return 0;

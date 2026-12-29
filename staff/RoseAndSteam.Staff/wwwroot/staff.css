@@ -1,0 +1,87 @@
+/* The colours and sizes are in docs/ui-design.md, and match the public site's */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #111;
+  font-family: sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+main {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 1rem 28px 3rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+p {
+  max-width: 48ch;
+}
+
+a {
+  color: inherit;
+}
+
+form {
+  max-width: 24rem;
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #767676;
+  border-radius: 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: 3.5rem;
+  margin-top: 1.5rem;
+  padding: 0.5rem 2.125rem;
+  border: 2px solid #000;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button:hover {
+    background: #fff;
+    color: #000;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.error {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #111;
+  font-weight: 500;
+}

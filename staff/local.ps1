@@ -1,19 +1,27 @@
 # Runs one staff account command against the local database: ./local.ps1 add-staff
-# It takes three settings from .env and gives them only to the command, so none is
-# left in this window.
+# ./local.ps1 web starts the staff app at http://127.0.0.1:5080, until Ctrl+C.
+# It takes only the settings that one needs from .env and gives them to nothing else,
+# so none is left in this window.
 $ErrorActionPreference = 'Stop'
+
+# Settings given this way beat every other. preferHostingUrls makes that so for the
+# address too, or Kestrel's own settings could open the app to the network.
+# AllowedHosts stops a website that points its own name at this computer. A test
+# reads this line, so keep it as one.
+$webArguments = '--environment Production --urls http://127.0.0.1:5080 --preferHostingUrls true --AllowedHosts 127.0.0.1;localhost'
 
 function Stop-Because([string]$why) {
   [Console]::Error.WriteLine($why)
   exit 1
 }
 
-$commands = 'add-staff', 'remove-staff', 'reset-password', 'reset-2fa'
+$commands = 'add-staff', 'remove-staff', 'reset-password', 'reset-2fa', 'web'
 if ($args.Count -ne 1 -or $commands -cnotcontains $args[0]) {
   # Doesn't repeat what was typed, in case it was a password
   Stop-Because "Give one command and nothing else: $($commands -join ', ')"
 }
 $command = [string]$args[0]
+$web = $command -ceq 'web'
 
 # Before any secret is read, as the build can leave programs running
 Push-Location -LiteralPath $PSScriptRoot
@@ -42,17 +50,26 @@ $connection = New-Object System.Data.Common.DbConnectionStringBuilder
 $connection.Add('Host', '127.0.0.1')
 $connection.Add('Port', $port)
 $connection.Add('Database', 'rose_and_steam')
-$connection.Add('Username', 'staff_accounts')
-$connection.Add('Password', (Read-Setting 'ACCOUNTS_PASSWORD'))
+if ($web) {
+  $connection.Add('Username', 'staff_app')
+  $connection.Add('Password', (Read-Setting 'APP_PASSWORD'))
+}
+else {
+  $connection.Add('Username', 'staff_accounts')
+  $connection.Add('Password', (Read-Setting 'ACCOUNTS_PASSWORD'))
+}
 
 $start = New-Object System.Diagnostics.ProcessStartInfo
 $start.FileName = 'dotnet'
-$start.Arguments = "run --no-build --project RoseAndSteam.Staff -- $command"
+$start.Arguments = "run --no-build --project RoseAndSteam.Staff -- $(if ($web) { $webArguments } else { $command })"
 $start.WorkingDirectory = $PSScriptRoot
 # With this off and nothing redirected, the command shares this window's terminal
 $start.UseShellExecute = $false
-$start.EnvironmentVariables['ConnectionStrings__Accounts'] = $connection.ConnectionString
-$start.EnvironmentVariables['TwoFactor__Key'] = Read-Setting 'TwoFactor__Key'
+if ($web) { $start.EnvironmentVariables['ConnectionStrings__App'] = $connection.ConnectionString }
+else {
+  $start.EnvironmentVariables['ConnectionStrings__Accounts'] = $connection.ConnectionString
+  $start.EnvironmentVariables['TwoFactor__Key'] = Read-Setting 'TwoFactor__Key'
+}
 $start.EnvironmentVariables['DOTNET_CLI_TELEMETRY_OPTOUT'] = '1'
 
 $process = [Diagnostics.Process]::Start($start)

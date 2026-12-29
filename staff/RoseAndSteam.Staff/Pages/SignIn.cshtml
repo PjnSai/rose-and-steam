@@ -1,0 +1,25 @@
+@page "/sign-in"
+@model SignInModel
+@{
+    ViewData["Title"] = Model.Accepted == false ? "Error: sign in" : "Sign in";
+}
+<h1>Staff sign-in</h1>
+@if (Model.Accepted == true)
+{
+    <p>Password accepted. The code step isn't built yet.</p>
+}
+else
+{
+    if (Model.Accepted == false)
+    {
+        <p class="error" role="alert">The username or password is wrong. Check both and try again.</p>
+    }
+    <form method="post" action="/sign-in">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button>Continue</button>
+        @Html.AntiForgeryToken()
+    </form>
+}

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -9,7 +8,7 @@ namespace RoseAndSteam.Staff;
 
 // The only way to add or remove staff. It asks for everything, as anything typed
 // after a command's name can be seen by other programs and is kept in the history.
-public partial class AccountCommands(ITerminal terminal, string? connection, string? twoFactorKey, HttpMessageHandler web)
+public class AccountCommands(ITerminal terminal, string? connection, string? twoFactorKey, HttpMessageHandler web)
 {
     // Where Identity's own store keeps them
     private const string TokenProvider = "[AspNetUserStore]";
@@ -54,15 +53,15 @@ public partial class AccountCommands(ITerminal terminal, string? connection, str
     {
         var secrets = new TwoFactorSecrets(twoFactorKey);
         var username = Answer(terminal.Ask("Username"));
-        if (username.Length is < Limits.ShortestUsername or > Limits.LongestUsername || !PlainCharacters.IsMatch(username))
+        if (!Accounts.IsUsername(username))
         {
             throw new Refusal($"A username is {Limits.ShortestUsername} to {Limits.LongestUsername} plain letters, numbers, dots, dashes or underscores.");
         }
-        if (await Find(db, username) is not null) throw new Refusal(Taken);
+        if (await Accounts.Find(db, username) is not null) throw new Refusal(Taken);
 
         var account = new IdentityUser(username)
         {
-            NormalizedUserName = Normalised(username),
+            NormalizedUserName = Accounts.Normalised(username),
             PasswordHash = await NewPasswordHash(username),
             TwoFactorEnabled = true,
         };
@@ -109,13 +108,7 @@ public partial class AccountCommands(ITerminal terminal, string? connection, str
     }
 
     private async Task<IdentityUser> AskForAccount(StaffDb db) =>
-        await Find(db, Answer(terminal.Ask("Username"))) ?? throw new Refusal("No account has that username.");
-
-    private static Task<IdentityUser?> Find(StaffDb db, string username)
-    {
-        var normalised = Normalised(username);
-        return db.Users.SingleOrDefaultAsync(user => user.NormalizedUserName == normalised);
-    }
+        await Accounts.Find(db, Answer(terminal.Ask("Username"))) ?? throw new Refusal("No account has that username.");
 
     private async Task<string> NewPasswordHash(string username)
     {
@@ -197,8 +190,6 @@ public partial class AccountCommands(ITerminal terminal, string? connection, str
 
     private static string Answer(string? typed) => typed ?? throw new Refusal("Nothing was typed.");
 
-    private static string Normalised(string username) => new UpperInvariantLookupNormalizer().NormalizeName(username);
-
     private static string Reason(Exception error) =>
         (error as PostgresException ?? error.InnerException as PostgresException)?.SqlState ?? error.GetType().Name;
 
@@ -206,7 +197,4 @@ public partial class AccountCommands(ITerminal terminal, string? connection, str
     {
         public string Reason => reason;
     }
-
-    [GeneratedRegex(@"^[A-Za-z0-9._-]+\z")]
-    private static partial Regex PlainCharacters { get; }
 }
