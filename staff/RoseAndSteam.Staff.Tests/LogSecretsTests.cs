@@ -117,7 +117,7 @@ public class LogSecretsTests : LogDatabase
     {
         var (exitCode, output) = await TestDatabase.Command(TestDatabase.Cleanup, args);
         Assert.Equal(1, exitCode);
-        Assert.Equal("Unknown command. The only one is: clean-logs", output.Trim());
+        Assert.Equal("Unknown command. The commands are: clean-logs, add-staff, remove-staff, reset-password, reset-2fa", output.Trim());
         Assert.Empty(await Rows("id", "security_log"));
     }
 

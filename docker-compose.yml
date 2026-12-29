@@ -12,6 +12,7 @@ services:
       MIGRATIONS_PASSWORD: ${MIGRATIONS_PASSWORD:?}
       APP_PASSWORD: ${APP_PASSWORD:?}
       CLEANUP_PASSWORD: ${CLEANUP_PASSWORD:?}
+      ACCOUNTS_PASSWORD: ${ACCOUNTS_PASSWORD:?}
     ports:
       # Without 127.0.0.1, Docker would open it to the whole network
       - "127.0.0.1:${POSTGRES_PORT:?}:5432"

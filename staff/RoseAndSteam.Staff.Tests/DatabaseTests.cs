@@ -56,7 +56,8 @@ public class DatabaseTests(TestDatabase database)
             "SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND tableowner <> 'staff_migrations'"));
         Assert.Equal(0, await TestDatabase.Scalar<long>(TestDatabase.Admin, """
             SELECT count(*) FROM pg_shdepend
-            WHERE deptype = 'o' AND refobjid IN ('staff_app'::regrole, 'staff_cleanup'::regrole)
+            WHERE deptype = 'o' AND refobjid IN (
+                'staff_app'::regrole, 'staff_cleanup'::regrole, 'staff_accounts'::regrole)
             """));
     }
 
@@ -64,6 +65,7 @@ public class DatabaseTests(TestDatabase database)
     [InlineData("staff_migrations")]
     [InlineData("staff_app")]
     [InlineData("staff_cleanup")]
+    [InlineData("staff_accounts")]
     public async Task NoUserHasSpecialPowersOrBelongsToAnother(string user)
     {
         Assert.Equal(0, await TestDatabase.Scalar<long>(TestDatabase.Admin, $"""
@@ -99,21 +101,65 @@ public class DatabaseTests(TestDatabase database)
     }
 
     [Fact]
-    public async Task TheAppUserCanAddReadChangeAndRemoveAnAccount()
+    public async Task TheAppUserCanReadAndUpdateAnAccountButNotAddOrDeleteOne()
     {
         var cancel = TestContext.Current.CancellationToken;
-        await using var db = Open(TestDatabase.App);
+        await using var owner = Open(TestDatabase.Migrations);
+        var mei = new IdentityUser("mei");
+        owner.Users.Add(mei);
+        await owner.SaveChangesAsync(cancel);
+        try
+        {
+            await using (var db = Open(TestDatabase.App))
+            {
+                var found = await db.Users.SingleAsync(user => user.UserName == "mei", cancel);
+                found.AccessFailedCount = 1;
+                await db.SaveChangesAsync(cancel);
+                Assert.Equal(1, await TestDatabase.Scalar<int>(TestDatabase.Admin,
+                    "SELECT \"AccessFailedCount\" FROM \"AspNetUsers\""));
 
-        db.Users.Add(new IdentityUser("mei"));
-        await db.SaveChangesAsync(cancel);
+                db.Users.Remove(found);
+                await AssertRefused(db, cancel);
+            }
+            await using (var db = Open(TestDatabase.App))
+            {
+                db.Users.Add(new IdentityUser("lin"));
+                await AssertRefused(db, cancel);
+            }
+            Assert.Equal("mei", await TestDatabase.Scalar<string>(TestDatabase.Admin,
+                "SELECT string_agg(\"UserName\", ' ') FROM \"AspNetUsers\""));
+        }
+        finally
+        {
+            await owner.Users.Where(user => user.Id == mei.Id).ExecuteDeleteAsync(cancel);
+        }
+    }
 
-        var added = await db.Users.SingleAsync(user => user.UserName == "mei", cancel);
-        added.AccessFailedCount = 1;
-        await db.SaveChangesAsync(cancel);
-
-        db.Users.Remove(added);
-        await db.SaveChangesAsync(cancel);
-        Assert.False(await db.Users.AnyAsync(cancel));
+    // Every right on every table and column, so an extra one fails too
+    [Theory]
+    [InlineData("staff_app",
+        "AspNetUserClaims SELECT", "AspNetUserTokens SELECT", "AspNetUserTokens UPDATE",
+        "AspNetUsers SELECT", "AspNetUsers UPDATE",
+        "change_log.account_id INSERT", "change_log.action INSERT", "change_log.item_id INSERT", "change_log.item_type INSERT",
+        "security_log.account_id INSERT", "security_log.event INSERT", "security_log.result INSERT")]
+    [InlineData("staff_accounts",
+        "AspNetUserTokens INSERT", "AspNetUserTokens SELECT", "AspNetUserTokens UPDATE",
+        "AspNetUsers DELETE", "AspNetUsers INSERT", "AspNetUsers SELECT", "AspNetUsers UPDATE",
+        "security_log.account_id INSERT", "security_log.event INSERT", "security_log.result INSERT")]
+    [InlineData("staff_cleanup")]
+    public async Task AUserHasTheseRightsAndNoOthers(string user, params string[] rights)
+    {
+        var found = await TestDatabase.Scalar<string[]>(TestDatabase.Admin, $$"""
+            SELECT coalesce(array_agg(what || ' ' || privilege_type), '{}') FROM (
+                SELECT relname::text AS what, given.* FROM pg_class, aclexplode(relacl) AS given
+                WHERE relnamespace = 'public'::regnamespace
+                UNION ALL
+                SELECT relname || '.' || attname, given.* FROM pg_attribute
+                JOIN pg_class ON pg_class.oid = attrelid, aclexplode(attacl) AS given
+                WHERE relnamespace = 'public'::regnamespace) AS every
+            WHERE grantee IN ('{{user}}'::regrole, 0)
+            """);
+        Assert.Equal(rights.Order(StringComparer.Ordinal), found.Order(StringComparer.Ordinal));
     }
 
     [Theory]
@@ -135,6 +181,12 @@ public class DatabaseTests(TestDatabase database)
     {
         var wrong = new NpgsqlConnectionStringBuilder(TestDatabase.App) { Password = "wrong" }.ConnectionString;
         Assert.Equal(PostgresErrorCodes.InvalidPassword, await ErrorFrom(wrong, "SELECT 1"));
+    }
+
+    private static async Task AssertRefused(StaffDb db, CancellationToken cancel)
+    {
+        var error = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(cancel));
+        Assert.Equal(Refused, Assert.IsType<PostgresException>(error.InnerException).SqlState);
     }
 
     private static StaffDb Open(string connection) =>

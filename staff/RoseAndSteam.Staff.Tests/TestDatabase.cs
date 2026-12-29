@@ -14,8 +14,9 @@ public sealed class SharedDatabase : ICollectionFixture<TestDatabase>;
 public sealed class TestDatabase : IAsyncLifetime
 {
     public const string Shared = "database";
+    public const string Project = "rose-and-steam-test";
 
-    private static readonly string Root = FindRoot();
+    public static readonly string Root = FindRoot();
     private static readonly Dictionary<string, string> Settings = ReadSettings();
 
     public long TablesAfterAppStarted { get; private set; }
@@ -26,6 +27,7 @@ public sealed class TestDatabase : IAsyncLifetime
     public static string Migrations => Connection("staff_migrations", "MIGRATIONS_PASSWORD");
     public static string App => Connection("staff_app", "APP_PASSWORD");
     public static string Cleanup => Connection("staff_cleanup", "CLEANUP_PASSWORD");
+    public static string Accounts => Connection("staff_accounts", "ACCOUNTS_PASSWORD");
 
     public async ValueTask InitializeAsync()
     {
@@ -72,8 +74,10 @@ public sealed class TestDatabase : IAsyncLifetime
     }
 
     public static Task<(int ExitCode, string Output)> Compose(params string[] args) =>
-        Run("docker", ["compose", "--project-name", "rose-and-steam-test",
-            "--env-file", Path.Combine(Root, ".env.test"), .. args], []);
+        Docker(["compose", "--project-name", Project,
+            "--env-file", Path.Combine(Root, ".env.test"), .. args]);
+
+    public static Task<(int ExitCode, string Output)> Docker(params string[] args) => Run("docker", args, []);
 
     // The same way the owner runs it
     public static Task<(int ExitCode, string Output)> Command(string cleanupConnection, params string[] args) =>
