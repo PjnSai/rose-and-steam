@@ -12,7 +12,7 @@ namespace RoseAndSteam.Staff.Pages;
 
 [Authorize(Policy = PasswordPassed)]
 [RequestSizeLimit(Limits.SignInFormBytes)]
-public class CodeModel(StaffDb db, SecurityLog log, TwoFactorSecrets secrets, TimeProvider clock) : PageModel
+public class CodeModel(StaffDb db, SecurityLog log, TwoFactorSecrets secrets, Sessions sessions, TimeProvider clock) : PageModel
 {
     // Names both the first cookie and the rule that lets it open this page and no other
     public const string PasswordPassed = "password-passed";
@@ -28,8 +28,8 @@ public class CodeModel(StaffDb db, SecurityLog log, TwoFactorSecrets secrets, Ti
     {
         if (await SignInModel.ReadForm(Request) is not { } form) return BadRequest();
 
-        // The check, the record that the code is used and the log entry are saved
-        // together or not at all. An error anywhere undoes them and gives no session.
+        // The check, the record that the code is used, the log entry and the session are
+        // saved together or not at all. An error anywhere undoes them all.
         await using var transaction = await db.Database.BeginTransactionAsync();
         var account = await Lock(User.FindFirstValue(ClaimTypes.NameIdentifier));
         if (account is not { TwoFactorEnabled: true } || account.SecurityStamp != User.FindFirstValue(Stamp))
@@ -45,15 +45,25 @@ public class CodeModel(StaffDb db, SecurityLog log, TwoFactorSecrets secrets, Ti
             : await UseCode(account, form["code"].ToString());
         await log.Write(recovery ? SecurityEvent.RecoveryCodeChecked : SecurityEvent.CodeChecked,
             right ? LogResult.Succeeded : LogResult.Failed, account);
+        var token = right ? await StartSession(account) : null;
         await transaction.CommitAsync();
 
-        Failed = !right;
-        if (Failed) return Page();
+        Failed = token is null;
+        if (token is null) return Page();
         await HttpContext.SignOutAsync(PasswordPassed);
         await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(
-            [new(ClaimTypes.NameIdentifier, account.Id), new(ClaimTypes.Name, account.UserName!), new("amr", "mfa")],
+            [new(ClaimTypes.NameIdentifier, account.Id), new(ClaimTypes.Name, account.UserName!), new("amr", "mfa"), new(Sessions.Token, token)],
             CookieAuthenticationDefaults.AuthenticationScheme)));
         return Redirect("/");
+    }
+
+    // Always a new one. The one this browser had, if any, is ended, as its cookie is
+    // about to be replaced and nobody could sign it out.
+    private async Task<string> StartSession(IdentityUser account)
+    {
+        var old = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        if (old.Principal?.FindFirstValue(Sessions.Token) is { } oldToken) await sessions.End(oldToken);
+        return await sessions.Start(account);
     }
 
     // A second request for the same account waits here until the first has finished,

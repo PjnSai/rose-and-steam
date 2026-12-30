@@ -7,6 +7,15 @@
     <link rel="stylesheet" href="/staff.css">
 </head>
 <body>
+    @if (User.HasClaim("amr", "mfa"))
+    {
+        <header>
+            <form method="post" action="/sign-out">
+                <button>Sign out</button>
+                @Html.AntiForgeryToken()
+            </form>
+        </header>
+    }
     <main>
         @RenderBody()
     </main>

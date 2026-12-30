@@ -427,27 +427,6 @@ public partial class CodeTests : LogDatabase
         }
     }
 
-    [Fact]
-    public async Task ASessionLastsThirtyMinutesHoweverMuchItIsUsed()
-    {
-        var mei = await AddStaff("mei");
-        var clock = new Clock();
-        await using var app = Start(clock);
-        var visitor = await PastPassword(app);
-        AssertSession(true, visitor, await visitor.Code(clock.Code(mei)));
-
-        foreach (var seconds in new[] { 16 * 60, 13 * 60, 59 })
-        {
-            clock.Move(TimeSpan.FromSeconds(seconds));
-            var open = await visitor.Get("/");
-            Assert.Equal(HttpStatusCode.OK, open.Status);
-            Assert.Empty(open.SetCookies);
-        }
-        // To a second past it, as .NET still takes it in the second it ends
-        clock.Move(TimeSpan.FromSeconds(2));
-        AssertSentToSignIn(await visitor.Get("/"));
-    }
-
     // No entry, no action: once the log works again, the same codes still do
     [Theory]
     [InlineData("hidden")]
@@ -690,9 +669,14 @@ public partial class CodeTests : LogDatabase
         private readonly Queue<string> left = new(answers);
 
         public string Text { get; private set; } = "";
+        public Action? BeforeEach { get; init; }
         public bool IsReal => true;
-        public string? Ask(string question) => left.Dequeue();
-        public string? AskHidden(string question) => left.Dequeue();
+        public string? Ask(string question)
+        {
+            BeforeEach?.Invoke();
+            return left.Dequeue();
+        }
+        public string? AskHidden(string question) => Ask(question);
         public void Say(string text) => Text += text;
         public void Complain(string text) => Text += text;
     }

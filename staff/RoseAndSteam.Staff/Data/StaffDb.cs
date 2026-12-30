@@ -12,10 +12,14 @@ public class StaffDb(DbContextOptions<StaffDb> options) : IdentityUserContext<Id
     // The 30 second slot of the last authenticator code used (AuthenticatorCodes)
     public const string LastCodeStep = "LastCodeStep";
 
+    public DbSet<StaffSession> Sessions => Set<StaffSession>();
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         base.OnModelCreating(model);
         model.Entity<IdentityUser>().Property<long>(LastCodeStep);
+        // Removing an account removes its sessions
+        model.Entity<StaffSession>().HasOne<IdentityUser>().WithMany().HasForeignKey(session => session.AccountId);
         SetByPostgres(model.Entity<SecurityLogEntry>());
         SetByPostgres(model.Entity<ChangeLogEntry>());
         model.Entity<ChangeLogEntry>().Property(entry => entry.AccountId).IsRequired();

@@ -15,10 +15,24 @@ body {
   overflow-wrap: break-word;
 }
 
+header,
 main {
   max-width: 1160px;
   margin-inline: auto;
   padding: 1rem 28px 3rem;
+}
+
+header {
+  padding-bottom: 0;
+}
+
+header form {
+  max-width: none;
+  text-align: right;
+}
+
+header button {
+  margin-top: 0;
 }
 
 h1 {

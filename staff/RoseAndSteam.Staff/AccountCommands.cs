@@ -151,8 +151,8 @@ public class AccountCommands(ITerminal terminal, string? connection, string? two
         }
     }
 
-    // The first ends the person's sessions. The second makes a save based on the
-    // old account fail.
+    // The first stops a sign-in that is between the password and the code. The second
+    // makes a save based on the old account fail.
     private static void ChangeStamps(IdentityUser account)
     {
         account.SecurityStamp = Guid.NewGuid().ToString();
@@ -163,6 +163,9 @@ public class AccountCommands(ITerminal terminal, string? connection, string? two
     {
         var log = new SecurityLog(db, NullLogger<SecurityLog>.Instance);
         await using var transaction = await db.Database.BeginTransactionAsync();
+        // Before anything else, as a sign-in does, so neither can miss what the other saves
+        // or block it. Not sooner, as a sign-in would wait while the owner typed.
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM public.\"AspNetUsers\" WHERE \"Id\" = {account.Id} FOR UPDATE");
         // Postgres takes the name for the entry from the account, so it must be there
         if (what == SecurityEvent.AccountRemoved) await log.Write(what, LogResult.Succeeded, account);
         try
@@ -173,6 +176,7 @@ public class AccountCommands(ITerminal terminal, string? connection, string? two
         {
             throw new Refusal(Taken);
         }
+        await Sessions.EndAll(db, account.Id);
         if (what != SecurityEvent.AccountRemoved) await log.Write(what, LogResult.Succeeded, account);
 
         try

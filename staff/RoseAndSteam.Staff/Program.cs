@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -29,14 +30,21 @@ builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.None);
 builder.Services.AddDbContext<StaffDb>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("App")));
 builder.Services.AddScoped<SecurityLog>();
+builder.Services.AddScoped<Sessions>();
 builder.Services.AddHealthChecks();
 builder.Services.AddRazorPages();
+// Always Secure would stop the forms being made at http://127.0.0.1
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
 // Made now. Made on first use, it would slow the first unknown username after a restart
 builder.Services.AddSingleton(NobodysHash.Make());
 builder.Services.AddSingleton(_ => new TwoFactorSecrets(builder.Configuration["TwoFactor:Key"]));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options => SetUp(options, "__Host-staff-session", Limits.SessionTime))
+    .AddCookie(options =>
+    {
+        SetUp(options, "__Host-staff-session", Limits.SessionTime);
+        options.Events.OnValidatePrincipal = CheckSession;
+    })
     .AddCookie(CodeModel.PasswordPassed, options => SetUp(options, "__Host-staff-password", Limits.PasswordPassedTime));
 // Everything is refused without a password and a code, even an address that doesn't
 // exist, unless it is marked as open below or on its page
@@ -71,7 +79,14 @@ app.UseAuthorization();
 
 // Each file has its own route, so that the route list test sees it. UseStaticFiles
 // would open the whole folder without one.
-app.MapGet("/staff.css", () => Results.File("staff.css", "text/css")).AllowAnonymous();
+app.MapGet("/staff.css", (HttpResponse response) =>
+{
+    // Or Back shows the staff area after signing out, as Chrome keeps no-store pages too.
+    // It must be here. The sign-out reply comes before the browser has kept the page, so
+    // there it clears nothing. The next page's stylesheet comes just after.
+    response.Headers["Clear-Site-Data"] = "\"cache\"";
+    return Results.File("staff.css", "text/css");
+}).AllowAnonymous();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapRazorPages();
 
@@ -79,6 +94,15 @@ app.MapRazorPages();
 await Accounts.PractiseLookup(app.Services, app.Logger);
 app.Run();
 return 0;
+
+// The cookie is genuine, so now ask whether its session has ended. Only a route marked as
+// open does without, and there nobody counts as signed in. An address with no route is checked.
+static async Task CheckSession(CookieValidatePrincipalContext context)
+{
+    var open = context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null;
+    var sessions = context.HttpContext.RequestServices.GetRequiredService<Sessions>();
+    if (open || !await sessions.Use(context.Principal?.FindFirstValue(Sessions.Token))) context.RejectPrincipal();
+}
 
 // With __Host-, browsers refuse the cookie unless it is Secure and for this site alone
 static void SetUp(CookieAuthenticationOptions options, string name, TimeSpan lasts)
