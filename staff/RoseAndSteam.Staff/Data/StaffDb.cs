@@ -13,6 +13,7 @@ public class StaffDb(DbContextOptions<StaffDb> options) : IdentityUserContext<Id
     public const string LastCodeStep = "LastCodeStep";
 
     public DbSet<StaffSession> Sessions => Set<StaffSession>();
+    public DbSet<SignInCount> SignInCounts => Set<SignInCount>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {

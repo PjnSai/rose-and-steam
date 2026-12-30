@@ -89,6 +89,11 @@ public sealed class TestDatabase : IAsyncLifetime
         Run("dotnet", ["run", "--no-build", "--project", "RoseAndSteam.Staff", "--", "--urls", "http://127.0.0.1:0"],
             key is null ? [] : new() { [TwoFactorKey.Setting] = key }, TimeSpan.FromSeconds(30));
 
+    // With exactly these settings
+    public static Task<(int ExitCode, string Output)> Web(Dictionary<string, string> settings) =>
+        Run("dotnet", ["run", "--no-build", "--project", "RoseAndSteam.Staff", "--", "--urls", "http://127.0.0.1:0"],
+            settings, TimeSpan.FromSeconds(30));
+
     private static Task<(int ExitCode, string Output)> Remove() => Compose("down", "--volumes", "--timeout", "5");
 
     // to is the last migration to keep, or null for all of them
@@ -108,8 +113,8 @@ public sealed class TestDatabase : IAsyncLifetime
         };
         // A shell variable would win over the test file
         foreach (var name in Settings.Keys) start.Environment.Remove(name);
-        // So that a command which needs it without saying so fails here
-        start.Environment.Remove(TwoFactorKey.Setting);
+        // So that a command which needs one without saying so fails here
+        foreach (var name in TestSettings.All.Keys.Append(TwoFactorKey.Setting)) start.Environment.Remove(name);
         foreach (var (name, value) in environment) start.Environment[name] = value;
 
         using var process = Process.Start(start)!;

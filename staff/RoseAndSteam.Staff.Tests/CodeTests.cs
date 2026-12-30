@@ -90,6 +90,7 @@ public partial class CodeTests : LogDatabase
             foreach (var another in new[] { await PastPassword(app), visitor.Copy() })
             {
                 AssertSession(false, another, await another.Code(code));
+                await ForgetTries();
             }
         }
         AssertSession(true, visitor, await visitor.Code(next));
@@ -216,8 +217,16 @@ public partial class CodeTests : LogDatabase
         string[] recoveryCodes = [usedRecovery, "", "planted", mei.Codes[1][..^1], mei.Codes[1] + "2", clock.Code(mei, 1),
             TwoFactorSecrets.Hash(mei.Codes[1]), $"{mei.Codes[1]};{mei.Codes[2]}", new string('2', 5000)];
         var replies = new List<Reply>();
-        foreach (var code in codes) replies.Add(await visitor.Code(code));
-        foreach (var code in recoveryCodes) replies.Add(await visitor.Recovery(code));
+        foreach (var code in codes)
+        {
+            await ForgetTries();
+            replies.Add(await visitor.Code(code));
+        }
+        foreach (var code in recoveryCodes)
+        {
+            await ForgetTries();
+            replies.Add(await visitor.Recovery(code));
+        }
 
         Assert.All(replies, reply => AssertSession(false, visitor, reply));
         var page = Assert.Single(replies.Select(reply => reply.Page).Distinct());
@@ -421,6 +430,7 @@ public partial class CodeTests : LogDatabase
 
         async Task<double> Time(string username)
         {
+            await ForgetTries();
             var watch = Stopwatch.StartNew();
             await visitor.SignIn(username, Password);
             return watch.Elapsed.TotalMilliseconds;
@@ -602,6 +612,7 @@ public partial class CodeTests : LogDatabase
                 ("recovery-code", recovery), ("recovery-code", recovery), ("recovery-code", wrong),
             })
             {
+                await ForgetTries();
                 var (copy, fields) = await visitor.Ready(field, typed);
                 pages.Add((await copy.Post(fields)).Page);
                 if (!copy.Cookies.TryGetValue(SessionCookie, out var session)) continue;

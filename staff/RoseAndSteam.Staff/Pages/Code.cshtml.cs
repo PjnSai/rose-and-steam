@@ -12,7 +12,8 @@ namespace RoseAndSteam.Staff.Pages;
 
 [Authorize(Policy = PasswordPassed)]
 [RequestSizeLimit(Limits.SignInFormBytes)]
-public class CodeModel(StaffDb db, SecurityLog log, TwoFactorSecrets secrets, Sessions sessions, TimeProvider clock) : PageModel
+public class CodeModel(StaffDb db, SecurityLog log, TwoFactorSecrets secrets, Sessions sessions,
+    SignInTries tries, VisitorAddress address, TimeProvider clock) : PageModel
 {
     // Names both the first cookie and the rule that lets it open this page and no other
     public const string PasswordPassed = "password-passed";
@@ -27,34 +28,63 @@ public class CodeModel(StaffDb db, SecurityLog log, TwoFactorSecrets secrets, Se
     public async Task<IActionResult> OnPostAsync()
     {
         if (await SignInModel.ReadForm(Request) is not { } form) return BadRequest();
+        var recovery = form.ContainsKey("recovery-code");
+        var id = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        // Counted before the transaction below, which an error undoes
+        var byAddress = await tries.Take(tries.Address(address.Of(HttpContext)));
+        if (!byAddress.Allowed) return Refuse();
+        var onCodes = recovery ? null : await tries.Take(SignInTries.Codes(id));
+        if (onCodes is { Allowed: false })
+        {
+            // Paused, so not checked. It mustn't use up the tries for a recovery code.
+            await tries.GiveBack(byAddress);
+            return Refuse();
+        }
 
         // The check, the record that the code is used, the log entry and the session are
         // saved together or not at all. An error anywhere undoes them all.
         await using var transaction = await db.Database.BeginTransactionAsync();
-        var account = await Lock(User.FindFirstValue(ClaimTypes.NameIdentifier));
+        var account = await Lock(id);
         if (account is not { TwoFactorEnabled: true } || account.SecurityStamp != User.FindFirstValue(Stamp))
         {
-            // Reset, removed or turned off since the password
+            // Reset, removed or turned off since the password, so nothing was checked
+            await tries.GiveBack(byAddress);
+            if (onCodes is not null) await tries.GiveBack(onCodes);
+            await transaction.CommitAsync();
             await HttpContext.SignOutAsync(PasswordPassed);
             return Redirect("/sign-in");
         }
 
-        var recovery = form.ContainsKey("recovery-code");
         var right = recovery
             ? await UseRecoveryCode(account, form["recovery-code"].ToString())
             : await UseCode(account, form["code"].ToString());
         await log.Write(recovery ? SecurityEvent.RecoveryCodeChecked : SecurityEvent.CodeChecked,
             right ? LogResult.Succeeded : LogResult.Failed, account);
-        var token = right ? await StartSession(account) : null;
+        if (!right)
+        {
+            if (byAddress.StartedWait) await log.Write(SecurityEvent.AddressWaitStarted, LogResult.Succeeded, account);
+            if (onCodes is { StartedWait: true }) await log.Write(SecurityEvent.CodesPaused, LogResult.Succeeded, account);
+            await transaction.CommitAsync();
+            return Refuse();
+        }
+        // A recovery code leaves the wrong codes, or using one would give a guesser more
+        await tries.Clear(byAddress.Who);
+        if (onCodes is not null) await tries.Clear(onCodes.Who);
+        var token = await StartSession(account);
         await transaction.CommitAsync();
 
-        Failed = token is null;
-        if (token is null) return Page();
         await HttpContext.SignOutAsync(PasswordPassed);
         await HttpContext.SignInAsync(new ClaimsPrincipal(new ClaimsIdentity(
             [new(ClaimTypes.NameIdentifier, account.Id), new(ClaimTypes.Name, account.UserName!), new("amr", "mfa"), new(Sessions.Token, token)],
             CookieAuthenticationDefaults.AuthenticationScheme)));
         return Redirect("/");
+    }
+
+    private PageResult Refuse()
+    {
+        Failed = true;
+        return Page();
     }
 
     // Always a new one. The one this browser had, if any, is ended, as its cookie is

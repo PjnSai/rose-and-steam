@@ -38,6 +38,10 @@ builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieS
 // Made now. Made on first use, it would slow the first unknown username after a restart
 builder.Services.AddSingleton(NobodysHash.Make());
 builder.Services.AddSingleton(_ => new TwoFactorSecrets(builder.Configuration["TwoFactor:Key"]));
+builder.Services.AddScoped<SignInTries>();
+builder.Services.AddSingleton(_ => new VisitorAddress(builder.Configuration["Proxy:AddressHeader"]));
+builder.Services.AddSingleton(services => new BotCheck(builder.Configuration["Turnstile:SiteKey"],
+    builder.Configuration["Turnstile:SecretKey"], BotCheck.Web(), services.GetRequiredService<TimeProvider>()));
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -56,8 +60,13 @@ builder.Services.AddAuthorizationBuilder().SetDefaultPolicy(signedIn).SetFallbac
 
 var app = builder.Build();
 // Stops now rather than at someone's first code. dotnet ef and clean-logs never get
-// here, as they must work without the key.
-try { app.Services.GetRequiredService<TwoFactorSecrets>(); }
+// here, as they must work without these settings.
+try
+{
+    app.Services.GetRequiredService<TwoFactorSecrets>();
+    app.Services.GetRequiredService<VisitorAddress>();
+    app.Services.GetRequiredService<BotCheck>();
+}
 catch (Refusal refusal)
 {
     Console.Error.WriteLine(refusal.Message);

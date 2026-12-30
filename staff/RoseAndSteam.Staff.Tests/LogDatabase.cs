@@ -10,7 +10,8 @@ using Xunit;
 
 namespace RoseAndSteam.Staff.Tests;
 
-// What the log tests share. Each test starts and ends with empty logs and no accounts.
+// What the log tests share. Each test starts and ends with empty logs, no accounts and
+// no wrong tries.
 [Collection(TestDatabase.Shared)]
 public abstract class LogDatabase : IAsyncLifetime
 {
@@ -26,7 +27,11 @@ public abstract class LogDatabase : IAsyncLifetime
     {
         await Execute(TestDatabase.Admin, "DELETE FROM \"AspNetUsers\"");
         await Execute(TestDatabase.Admin, "TRUNCATE security_log, change_log");
+        await ForgetTries();
     }
+
+    // For tests that need more wrong tries than one address or account is allowed
+    protected static Task ForgetTries() => Execute(TestDatabase.Admin, "DELETE FROM sign_in_tries");
 
     protected static StaffDb Open(string connection) =>
         new(new DbContextOptionsBuilder<StaffDb>().UseNpgsql(connection).Options);

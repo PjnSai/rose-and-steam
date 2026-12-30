@@ -28,6 +28,43 @@ public static class Limits
     public static readonly TimeSpan SessionTime = TimeSpan.FromHours(8);
     public const int SessionTokenBytes = 32;
 
+    // Wrong tries by one address, in all, and how long it then waits: five, then four
+    // more, then three, two and one. From the sixteenth, each one is a day.
+    public static TimeSpan? AddressWait(int tries) => tries switch
+    {
+        5 => TimeSpan.FromMinutes(1),
+        9 => TimeSpan.FromMinutes(5),
+        12 => TimeSpan.FromMinutes(15),
+        14 => TimeSpan.FromHours(1),
+        15 => TimeSpan.FromHours(12),
+        >= 16 => TimeSpan.FromHours(24),
+        _ => null,
+    };
+
+    // Wrong authenticator codes for one account, from anywhere, and how long codes then pause
+    public static TimeSpan? CodePause(int wrong) => wrong switch
+    {
+        10 => TimeSpan.FromMinutes(1),
+        11 => TimeSpan.FromMinutes(5),
+        12 => TimeSpan.FromMinutes(15),
+        13 => TimeSpan.FromHours(1),
+        14 => TimeSpan.FromHours(12),
+        >= 15 => TimeSpan.FromHours(24),
+        _ => null,
+    };
+
+    // From the last wrong one. It must outlast the longest wait.
+    public static readonly TimeSpan TriesKept = TimeSpan.FromHours(48);
+    public const int Ipv6BlockBytes = 8;
+
+    public const int FailuresBeforeBotCheck = 3;
+    // The longest that Cloudflare makes
+    public const int BotTokenLength = 2048;
+    public static readonly TimeSpan BotCheckTime = TimeSpan.FromSeconds(5);
+    public const int BotCheckBytes = 64 * 1024;
+    // How long "is it up?" is remembered
+    public static readonly TimeSpan BotCheckKept = TimeSpan.FromMinutes(1);
+
     public const int RecoveryCodes = 10;
     public const int RecoveryCodeLength = 24;
 

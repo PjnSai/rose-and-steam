@@ -177,6 +177,8 @@ public class AccountCommands(ITerminal terminal, string? connection, string? two
             throw new Refusal(Taken);
         }
         await Sessions.EndAll(db, account.Id);
+        // Only someone with the old password could have caused the wrong codes
+        if (what is SecurityEvent.PasswordReset or SecurityEvent.AccountRemoved) await SignInTries.ClearCodes(db, account.Id);
         if (what != SecurityEvent.AccountRemoved) await log.Write(what, LogResult.Succeeded, account);
 
         try

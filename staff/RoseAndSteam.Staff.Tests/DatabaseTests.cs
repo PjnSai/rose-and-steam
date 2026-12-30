@@ -37,7 +37,7 @@ public class DatabaseTests(TestDatabase database)
 
         Assert.Equal(
             ["AspNetUserClaims", "AspNetUserLogins", "AspNetUserTokens", "AspNetUsers", "__EFMigrationsHistory",
-                "change_log", "security_log", "staff_sessions"],
+                "change_log", "security_log", "sign_in_tries", "staff_sessions"],
             (await Tables()).Order(StringComparer.Ordinal));
     }
 
@@ -147,11 +147,14 @@ public class DatabaseTests(TestDatabase database)
         "AspNetUsers SELECT", "AspNetUsers.LastCodeStep UPDATE",
         "change_log.account_id INSERT", "change_log.action INSERT", "change_log.item_id INSERT", "change_log.item_type INSERT",
         "security_log.account_id INSERT", "security_log.event INSERT", "security_log.result INSERT",
+        "sign_in_tries DELETE", "sign_in_tries INSERT", "sign_in_tries SELECT",
+        "sign_in_tries.batch UPDATE", "sign_in_tries.last_at UPDATE", "sign_in_tries.tries UPDATE", "sign_in_tries.wait_until UPDATE",
         "staff_sessions DELETE", "staff_sessions INSERT", "staff_sessions SELECT", "staff_sessions.last_used_at UPDATE")]
     [InlineData("staff_accounts",
         "AspNetUserTokens INSERT", "AspNetUserTokens SELECT", "AspNetUserTokens UPDATE",
         "AspNetUsers DELETE", "AspNetUsers INSERT", "AspNetUsers SELECT", "AspNetUsers UPDATE",
         "security_log.account_id INSERT", "security_log.event INSERT", "security_log.result INSERT",
+        "sign_in_tries DELETE", "sign_in_tries.who SELECT",
         "staff_sessions DELETE", "staff_sessions.account_id SELECT")]
     [InlineData("staff_cleanup")]
     public async Task AUserHasTheseRightsAndNoOthers(string user, params string[] rights)

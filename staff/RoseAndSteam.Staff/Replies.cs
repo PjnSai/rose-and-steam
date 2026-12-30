@@ -5,11 +5,13 @@ namespace RoseAndSteam.Staff;
 
 public static class Replies
 {
+    private const string ContentPolicy = "Content-Security-Policy";
+    private const string BotCheckShown = "bot-check-shown";
+
     // The public site's, in web/public/_headers, but stricter: no scripts, pictures or fonts
     private static readonly Dictionary<string, string> Headers = new()
     {
-        ["Content-Security-Policy"] =
-            "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+        [ContentPolicy] = "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
         ["X-Robots-Tag"] = "noindex, nofollow",
         ["Strict-Transport-Security"] = "max-age=31536000",
         ["X-Content-Type-Options"] = "nosniff",
@@ -27,10 +29,18 @@ public static class Replies
         context.Response.OnStarting(() =>
         {
             foreach (var (name, value) in Headers) context.Response.Headers[name] = value;
+            if (context.Items.ContainsKey(BotCheckShown))
+            {
+                context.Response.Headers[ContentPolicy] = Headers[ContentPolicy].Replace("base-uri",
+                    "script-src https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; base-uri");
+            }
             return Task.CompletedTask;
         });
         return next(context);
     }
+
+    // Lets this one reply load Cloudflare's script and frame
+    public static void AllowBotCheck(HttpContext context) => context.Items[BotCheckShown] = true;
 
     public static Task Failure(HttpContext context)
     {

@@ -79,7 +79,7 @@ public partial class SignInTests : LogDatabase
         Assert.Equal(HttpStatusCode.Redirect, home.StatusCode);
     }
 
-    // Part of SEC-3. Paused accounts and waits come in step 8.
+    // Part of SEC-3. Waits, paused codes and the bot check are in WaitTests.
     [Fact]
     public async Task EveryFailureLooksTheSameAndIsLoggedWithoutAnUnknownName()
     {
@@ -103,6 +103,7 @@ public partial class SignInTests : LogDatabase
             ("mei", new string('x', 129)),
         })
         {
+            await ForgetTries();
             var (status, page) = await SignIn(client, username, password);
             Assert.Equal(HttpStatusCode.OK, status);
             pages.Add(page);
@@ -273,6 +274,7 @@ public partial class SignInTests : LogDatabase
 
         async Task<double> Time(string username)
         {
+            await ForgetTries();
             var fields = await Form(client, username, "planted wrong password");
             var watch = Stopwatch.StartNew();
             using var response = await client.PostAsync("/sign-in", new FormUrlEncodedContent(fields), Cancel);

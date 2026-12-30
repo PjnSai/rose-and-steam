@@ -52,6 +52,11 @@ public class TwoFactorSecrets(string? key)
         return Encoding.UTF8.GetString(text);
     }
 
+    // Another key made from this one, so that there isn't a second to look after. Neither
+    // it nor one for another purpose can be worked out from it.
+    public byte[] KeyFor(string purpose) =>
+        HKDF.DeriveKey(HashAlgorithmName.SHA256, key, 32, info: Encoding.UTF8.GetBytes(purpose));
+
     // 160 random bits in base32, which is what authenticator apps take
     public static string NewKey() => RandomNumberGenerator.GetString(Base32, 32);
 

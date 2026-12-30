@@ -41,7 +41,8 @@ public class SetupTests : LogDatabase
     [Fact]
     public async Task TheMigrationCanBeUndoneAndAppliedAgainWithoutTouchingAnAccount()
     {
-        string[] narrow = ["AspNetUserTokens.Value", "AspNetUsers.LastCodeStep", "staff_sessions.last_used_at"];
+        string[] narrow = ["AspNetUserTokens.Value", "AspNetUsers.LastCodeStep", "sign_in_tries.batch",
+            "sign_in_tries.last_at", "sign_in_tries.tries", "sign_in_tries.wait_until", "staff_sessions.last_used_at"];
         await using (var db = Open(TestDatabase.Migrations))
         {
             var mei = new IdentityUser("mei") { NormalizedUserName = "MEI", PasswordHash = "planted", TwoFactorEnabled = true };

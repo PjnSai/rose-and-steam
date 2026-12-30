@@ -6,9 +6,11 @@ $ErrorActionPreference = 'Stop'
 
 # Settings given this way beat every other. preferHostingUrls makes that so for the
 # address too, or Kestrel's own settings could open the app to the network.
-# AllowedHosts stops a website that points its own name at this computer. A test
-# reads this line, so keep it as one.
-$webArguments = '--environment Production --urls http://127.0.0.1:5080 --preferHostingUrls true --AllowedHosts 127.0.0.1;localhost'
+# AllowedHosts stops a website that points its own name at this computer. There is no
+# proxy here, so no address header is believed. The Turnstile keys are Cloudflare's
+# public test keys, which pass everyone, so they must never be used on the live site.
+# A test reads this line, so keep it as one.
+$webArguments = '--environment Production --urls http://127.0.0.1:5080 --preferHostingUrls true --AllowedHosts 127.0.0.1;localhost --Proxy:AddressHeader none --Turnstile:SiteKey 1x00000000000000000000AA --Turnstile:SecretKey 1x0000000000000000000000000000000AA'
 
 function Stop-Because([string]$why) {
   [Console]::Error.WriteLine($why)
