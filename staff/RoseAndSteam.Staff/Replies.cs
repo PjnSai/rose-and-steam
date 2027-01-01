@@ -8,10 +8,10 @@ public static class Replies
     private const string ContentPolicy = "Content-Security-Policy";
     private const string BotCheckShown = "bot-check-shown";
 
-    // The public site's, in web/public/_headers, but stricter: no scripts, pictures or fonts
+    // The public site's, in web/public/_headers, but stricter: no scripts or pictures
     private static readonly Dictionary<string, string> Headers = new()
     {
-        [ContentPolicy] = "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+        [ContentPolicy] = "default-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
         ["X-Robots-Tag"] = "noindex, nofollow",
         ["Strict-Transport-Security"] = "max-age=31536000",
         ["X-Content-Type-Options"] = "nosniff",
@@ -68,6 +68,8 @@ public static class Replies
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width">
               <title>That didn't work - Rose &amp; Steam staff</title>
+              <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+              <link rel="preload" href="/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin>
               <link rel="stylesheet" href="/staff.css">
             </head>
             <body>

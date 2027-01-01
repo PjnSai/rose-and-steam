@@ -618,7 +618,7 @@ public partial class CodeTests
         using var reply = await client.PostAsync("/sign-in", new FormUrlEncodedContent(fields), Cancel);
 
         Assert.Contains(BotScript, await reply.Content.ReadAsStringAsync(Cancel));
-        Assert.Equal("default-src 'none'; style-src 'self'; script-src https://challenges.cloudflare.com; "
+        Assert.Equal("default-src 'none'; style-src 'self'; font-src 'self'; script-src https://challenges.cloudflare.com; "
             + "frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
             Assert.Single(reply.Headers.GetValues("Content-Security-Policy")));
 

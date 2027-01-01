@@ -27,6 +27,8 @@ public class RouteTests(WebApplicationFactory<Program> plain) : LogDatabase, ICl
     [
         "/ locked",
         "/Index locked",
+        "/fonts/poppins-400.woff2 open",
+        "/fonts/poppins-500.woff2 open",
         "/health open",
         "/sign-in open",
         "/sign-in/code locked",

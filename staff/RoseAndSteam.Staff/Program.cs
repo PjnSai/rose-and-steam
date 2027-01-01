@@ -96,6 +96,10 @@ app.MapGet("/staff.css", (HttpResponse response) =>
     response.Headers["Clear-Site-Data"] = "\"cache\"";
     return Results.File("staff.css", "text/css");
 }).AllowAnonymous();
+foreach (var weight in new[] { 400, 500 })
+{
+    app.MapGet($"/fonts/poppins-{weight}.woff2", () => Results.File($"fonts/poppins-{weight}.woff2", "font/woff2")).AllowAnonymous();
+}
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapRazorPages();
 
