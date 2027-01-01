@@ -361,6 +361,8 @@ h2 .chinese {
   text-align: right;
   font-weight: 500;
   font-size: 1.125rem;
+  /* "£2.30 each, £13.80 a box" breaks between its two prices */
+  text-wrap: balance;
 }
 
 .stock {
@@ -546,7 +548,8 @@ h2 .chinese {
 
 .price-list.cards > li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  /* The same for every number, so that the names line up */
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   grid-template-areas:
     'photo photo'
     'number details';
@@ -657,6 +660,20 @@ h2 .chinese {
 
 .gallery-top p {
   margin-block: 0.5rem;
+}
+
+/* Room on both sides of each word, not a gap between links, so that "All", which is
+   narrower than a finger, is no further from the next. The list starts further left
+   by the same amount, to keep "All" under the heading */
+.gallery-top nav ul {
+  column-gap: 0;
+  margin-left: -0.875rem;
+}
+
+.gallery-top nav a {
+  padding-inline: 0.875rem;
+  /* Inside, as large text puts the first link at the edge of a small screen */
+  outline-offset: -2px;
 }
 
 /* Edge to edge, with thin gaps. Tall frames, so that a tall cake fits */

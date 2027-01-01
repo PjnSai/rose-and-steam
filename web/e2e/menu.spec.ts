@@ -127,7 +127,7 @@ const steamed: Item[] = [
 
 const cakes: Item[] = [
   ['38', 'Soft Sponge Cake', '紙杯蛋糕', 'Pack of 2', '£2.80', usual],
-  ['41', 'Cup Cake', '奶油紙杯蛋糕', 'Box of 6', '£2.30 each', usual],
+  ['41', 'Cup Cake', '奶油紙杯蛋糕', 'Box of 6', '£2.30 each, £13.80 a box', usual],
   ['44', 'Swiss Roll', '瑞士卷', 'Each', 'From £7.00', usual],
 ];
 
@@ -476,3 +476,49 @@ for (const path of ['/menu/', '/']) {
     expect(sizes[0]).toBeLessThan(60_000);
   });
 }
+
+// The longest price on the menu, and two that must stay as they were
+test('the box total fits its row, and only cup cakes have one', async ({ page }) => {
+  for (const width of [1280, 1000, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/menu/');
+    await page.evaluate(() => document.fonts.ready);
+    const price = row(page, '41').locator('.price');
+    const label = `${width} px`;
+
+    await expect(price, label).toHaveText('£2.30 each, £13.80 a box');
+    const whole = await row(page, '41').boundingBox();
+    const words = await price.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { left, right } = range.getBoundingClientRect();
+      // Where each line starts, as text
+      const text = element.firstChild as Text;
+      const lines: string[] = [];
+      let top = NaN;
+      for (let i = 0; i < text.length; i++) {
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        const box = range.getBoundingClientRect();
+        if (box.width && box.top !== top) {
+          lines.push('');
+          top = box.top;
+        }
+        lines[lines.length - 1] += text.data[i] ?? '';
+      }
+      return { left, right, lines: lines.map((line) => line.trim()) };
+    });
+    if (!whole) throw new Error('cup cakes are not shown');
+    expect(words.left, label).toBeGreaterThanOrEqual(whole.x);
+    expect(words.right, label).toBeLessThanOrEqual(whole.x + whole.width + 0.5);
+    // If it needs two lines, each has one whole price
+    expect(
+      [['£2.30 each, £13.80 a box'], ['£2.30 each,', '£13.80 a box']],
+      label,
+    ).toContainEqual(words.lines);
+
+    await expect(row(page, '17').locator('.price'), label).toHaveText('£2.20');
+    await expect(row(page, '44').locator('.price'), label).toHaveText('From £7.00');
+    await expect(page.locator('.price', { hasText: 'a box' }), label).toHaveCount(1);
+  }
+});

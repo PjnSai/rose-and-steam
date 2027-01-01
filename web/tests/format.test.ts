@@ -46,7 +46,28 @@ describe('money', () => {
     [
       'a price each in a box',
       { pack: 'Box of 6', pricePer: 'item', pricePence: 230 },
-      '£2.30 each',
+      '£2.30 each, £13.80 a box',
+    ],
+    [
+      // 1.15 x 3 is 3.4499999999999997 in fractions
+      'a box total in whole pence',
+      { pack: 'Box of 3', pricePer: 'item', pricePence: 115 },
+      '£1.15 each, £3.45 a box',
+    ],
+    [
+      'a box of twelve',
+      { pack: 'Box of 12', pricePer: 'item', pricePence: 205 },
+      '£2.05 each, £24.60 a box',
+    ],
+    [
+      'no total for a box priced whole',
+      { pack: 'Box of 4', pricePer: 'pack', pricePence: 520 },
+      '£5.20',
+    ],
+    [
+      'no total for a box with several prices',
+      { pack: 'Box of 6', pricePer: 'item', variants },
+      'From £7.00 each',
     ],
     ['no "each" twice', { pack: 'Each', pricePer: 'item', pricePence: 220 }, '£2.20'],
     [
@@ -56,6 +77,25 @@ describe('money', () => {
     ],
   ] as const)('%s', (_name, item, written) => {
     expect(priceOf(item)).toBe(written);
+  });
+
+  test.each([
+    'Pack of 6',
+    'Box',
+    'Box of six',
+    'Box of 0',
+    'Box of 06',
+    'Box of -6',
+    'Box of 6.5',
+    'Box of 1e3',
+    'Box of 6 or 12',
+    'Large Box of 6',
+    'box of 6',
+    'Box of  6',
+    'Box of 6 ',
+    'Box of 99999999999999999999',
+  ])('no total is guessed from "%s"', (pack) => {
+    expect(priceOf({ pack, pricePer: 'item', pricePence: 230 })).toBe('£2.30 each');
   });
 });
 

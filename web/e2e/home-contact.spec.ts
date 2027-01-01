@@ -164,6 +164,57 @@ test('popular items are two across on a wide screen, and stack on a phone', asyn
   }
 });
 
+test("popular items' names start at the same place, whatever their numbers", async ({
+  page,
+}) => {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send('Page.enable');
+  const inLetters: number[] = [];
+  for (const [width, standard] of [
+    [1280, 16],
+    [375, 16],
+    [320, 16],
+    [1280, 32],
+    [320, 32],
+  ] as const) {
+    await browser.send('Page.setFontSizes', { fontSizes: { standard } });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const starts = () =>
+      page.locator('.cards > li').evaluateAll((cards) =>
+        cards.map((card) => {
+          const number = document.createRange();
+          number.selectNodeContents(card.querySelector('.number') as Element);
+          const name = (
+            card.querySelector('.english') as Element
+          ).getBoundingClientRect();
+          return {
+            name: name.left - card.getBoundingClientRect().left,
+            room: name.left - number.getBoundingClientRect().right,
+          };
+        }),
+      );
+    const label = `${width} px, ${standard} px text`;
+
+    const before = await starts();
+    expect(before, label).toHaveLength(4);
+    // The shortest number and the widest the data allows
+    await page.locator('.cards .number').evaluateAll((all) => {
+      for (const [i, text] of ['1', '999W'].entries()) {
+        (all[i] as Element).textContent = text;
+      }
+    });
+    for (const { name, room } of [...before, ...(await starts())]) {
+      expect(Math.abs(name - (before[0]?.name ?? 0)), label).toBeLessThan(1);
+      expect(room, label).toBeGreaterThan(0);
+    }
+    // The room for a number grows with the visitor's text
+    inLetters.push((before[0]?.name ?? 0) / standard);
+    expect(inLetters.at(-1), label).toBeCloseTo(inLetters[0] ?? 0, 1);
+  }
+});
+
 test('each part of the popular items links to the rest of it on the menu', async ({
   page,
 }) => {

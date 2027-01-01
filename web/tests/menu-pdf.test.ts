@@ -235,7 +235,7 @@ describe('what the PDF says', () => {
       '1 Sausage Cheese Bun 芝士腸餐包 Pack of 2 £12.34 Allergens: gluten, eggs, milk, soya',
       '5 Salt & "Lime" <b>Bun</b> 龍鳳包 Pack of 2 £3.60 Allergens: gluten, eggs, milk',
       '8 Crispy Top Bun 菠蘿包 Pack of 2 £3.50 Allergens: none of the 14',
-      '41 Cup Cake 奶油紙杯蛋糕 Box of 6 £2.30 each Allergens: gluten, eggs, milk',
+      '41 Cup Cake 奶油紙杯蛋糕 Box of 6 £2.30 each, £13.80 a box Allergens: gluten, eggs, milk',
       '44 Swiss Roll 瑞士卷 Each From £7.50 Vanilla 原味 £7.50 Lychee 荔枝味 £9.05 ' +
         'Allergens: gluten, eggs, milk',
       '50 Moon Cake 月餅 Pack of 2 £1000.00 Allergens: tree nuts, celery',

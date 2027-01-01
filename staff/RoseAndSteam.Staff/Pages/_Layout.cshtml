@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>@ViewData["Title"] - Rose &amp; Steam staff</title>
+    @* Early, or a page is drawn without them. The error page in Replies.cs has the same. *@
+    <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/staff.css">
+</head>
+<body>
+    @if (User.HasClaim("amr", "mfa"))
+    {
+        <header>
+            <form method="post" action="/sign-out">
+                <button>Sign out</button>
+                @Html.AntiForgeryToken()
+            </form>
+        </header>
+    }
+    <main>
+        @RenderBody()
+    </main>
+</body>
+</html>

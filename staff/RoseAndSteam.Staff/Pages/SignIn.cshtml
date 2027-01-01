@@ -1,0 +1,31 @@
+@page "/sign-in"
+@model SignInModel
+@{
+    ViewData["Title"] = Model.Failed || Model.AskForBotCheck ? "Error: sign in" : "Sign in";
+}
+<h1>Staff sign-in</h1>
+@if (Model.Failed)
+{
+    <p class="error" role="alert">The username or password is wrong. Check both and try again. After several wrong tries you have to wait before any will work, for a minute at first and up to a day.</p>
+}
+@if (Model.AskForBotCheck)
+{
+    <p class="error" role="alert">Complete the check below, then enter your username and password again.</p>
+}
+<form method="post" action="/sign-in">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    @if (Model.ShowBotCheck)
+    {
+        <div class="cf-turnstile" data-sitekey="@Model.SiteKey" data-theme="light" data-size="compact"></div>
+        <noscript><p>The check needs JavaScript. Turn it on to sign in.</p></noscript>
+    }
+    <button>Continue</button>
+    @Html.AntiForgeryToken()
+</form>
+@if (Model.ShowBotCheck)
+{
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+}
