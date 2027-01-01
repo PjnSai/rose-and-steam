@@ -172,6 +172,63 @@ test.describe('without JavaScript', () => {
   });
 });
 
+// The words themselves, not the room around them
+const wordsOf = (all: Locator) =>
+  all.evaluateAll((elements) =>
+    elements.map((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { left, right, top } = range.getBoundingClientRect();
+      return { left, right, top };
+    }),
+  );
+
+test('the gaps between the group links are even, and All starts under the heading', async ({
+  page,
+}) => {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send('Page.enable');
+  for (const [width, standard] of [
+    [1280, 16],
+    [375, 16],
+    [320, 16],
+    [1280, 32],
+    [320, 32],
+  ] as const) {
+    await browser.send('Page.setFontSizes', { fontSizes: { standard } });
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/gallery/', '/gallery/fruit/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const label = `${path} at ${width} px, ${standard} px text`;
+
+      const words = await wordsOf(groupLinks(page).getByRole('link'));
+      expect(words, label).toHaveLength(6);
+      const gaps = words.flatMap((word, i) => {
+        const before = words[i - 1];
+        // A link that starts a new line has no gap before it
+        return before && before.top === word.top ? [word.left - before.right] : [];
+      });
+      if (width === 1280) expect(gaps, label).toHaveLength(5);
+      for (const gap of gaps) {
+        expect(gap, label).toBeGreaterThanOrEqual(standard);
+        expect(Math.abs(gap - (gaps[0] ?? 0)), label).toBeLessThan(1);
+      }
+
+      const [heading] = await wordsOf(page.getByRole('heading', { level: 1 }));
+      expect(Math.abs((words[0]?.left ?? 0) - (heading?.left ?? 99)), label).toBeLessThan(
+        1,
+      );
+      for (const link of await boxes(groupLinks(page).getByRole('link'))) {
+        expect(link.width, label).toBeGreaterThanOrEqual(44);
+        expect(link.height, label).toBeGreaterThanOrEqual(44);
+        expect(link.x, label).toBeGreaterThanOrEqual(0);
+        expect(link.x + link.width, label).toBeLessThanOrEqual(width);
+      }
+    }
+  }
+});
+
 test('the main menu shows which part of the site this is', async ({ page }) => {
   const menu = current(page.getByRole('navigation', { name: 'Main' }));
   await page.goto('/gallery/');

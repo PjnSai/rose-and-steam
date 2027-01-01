@@ -295,7 +295,7 @@ describe('other data on the pages', () => {
       `Baked buns 餐包類 1 Sausage Cheese Bun 芝士腸餐包 Pack of 2 £4.00 ${stock} ` +
         `See all baked buns Cakes ` +
         `44 Swiss Roll 瑞士卷 Each From £7.00 ${stock} ` +
-        `41 Cup Cake 奶油紙杯蛋糕 Box of 6 £2.30 each ${stock} See all cakes`,
+        `41 Cup Cake 奶油紙杯蛋糕 Box of 6 £2.30 each, £13.80 a box ${stock} See all cakes`,
     );
     expect(changed.homeText).not.toContain('Crispy Top Bun');
     expect(changed.homeText).not.toContain('Steamed buns 蒸包類');

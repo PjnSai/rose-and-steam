@@ -20,11 +20,22 @@ type Priced = {
   variants?: readonly { pricePence: number }[];
 };
 
+/** How many are in a box, or nothing if the pack doesn't plainly say */
+const inBox = (pack: string): number | undefined => {
+  const count = /^Box of ([1-9]\d{0,2})$/.exec(pack)?.[1];
+  return count ? Number(count) : undefined;
+};
+
 export function priceOf({ pack, pricePer, pricePence, variants }: Priced): string {
   const price = variants
     ? `From ${pounds(Math.min(...variants.map((variant) => variant.pricePence)))}`
     : pounds(pricePence as number);
-  return pricePer === 'item' && pack !== 'Each' ? `${price} each` : price;
+  if (pricePer !== 'item' || pack === 'Each') return price;
+  const count = inBox(pack);
+  // With several prices there is no one total
+  return count && pricePence
+    ? `${price} each, ${pounds(pricePence * count)} a box`
+    : `${price} each`;
 }
 
 const weekdays = [
